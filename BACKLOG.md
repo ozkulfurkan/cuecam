@@ -289,4 +289,14 @@ Claude bu dosyayı **yukarıdan aşağıya** işler. Sıra önemlidir; bir işin
 
 (Cihaz testinde çıkan hatalar buraya `BUG-<no>` olarak eklenir ve ilgili sprintin sonuna sıralanır.)
 
+- [~] **BUG-1** iOS 26: senaryo düzenleyicide başlık alanı üst çubuğun altında kalıyor — CİHAZ
+  - Bulgu (Furkan, TestFlight 1.0.0 (1), iPhone): "Title" alanı durum çubuğu ve "Edit script" başlığıyla üst üste biniyor; geri düğmesinde "(tabs)" yazıyor.
+  - Sebep: iOS 26 başlık çubuğunu varsayılan olarak saydam (liquid glass) çiziyor ve ekranı altına yerleştiriyor; geri düğmesi önceki rotanın adını (`(tabs)` grubu) gösteriyor.
+  - Düzeltme: `app/_layout.tsx` → düzenleyici ekranında saydam olmayan başlık (`headerTransparent: false`, tema arka plan rengi) ve yalnız ok olan geri düğmesi (`headerBackButtonDisplayMode: 'minimal'`).
+  - Cihazda nasıl test edilir (yeni TestFlight build):
+    1. Senaryolar → bir senaryoya dokun → düzenleyici açılınca "Title" alanı başlık çubuğunun **altında** başlamalı, saatle/başlıkla çakışmamalı.
+    2. Sol üstte yalnız geri oku olmalı, "(tabs)" yazmamalı; oka basınca Senaryolar listesine dönmeli.
+    3. Yeni senaryo (+) ile de aynı ekranı aç ve kontrol et; klavye açıkken metin alanı klavyenin üstünde kalmalı.
+    4. Android'de düzenleyici başlığı eskisi gibi görünmeli.
+
 - Gözlem (PRM-8, Android emülatör): Kayıt ekranında uygulama arka plandan dönünce gizli durum çubuğu yeniden görünüyor. → PRM-16'da düzeltildi (öne gelince yeniden gizleniyor); telefonda doğrulanmalı.

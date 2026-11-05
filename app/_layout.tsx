@@ -62,7 +62,20 @@ function RootStack() {
           <Stack.Screen name="record" options={{ presentation: 'fullScreenModal' }} />
           <Stack.Screen
             name="script/[id]"
-            options={{ headerShown: true, title: t('editor.title') }}
+            options={{
+              headerShown: true,
+              title: t('editor.title'),
+              // iOS 26 draws a see-through "liquid glass" header by default and
+              // lays the screen out underneath it, so the title field slid under
+              // the bar. A solid, non-transparent header keeps the content below
+              // it. Android headers are always opaque; this only pins the color.
+              headerTransparent: false,
+              headerStyle: { backgroundColor: colors.background },
+              // iOS shows the previous route's name next to the back arrow,
+              // which here is the "(tabs)" group; show the arrow alone.
+              // Android has no back title, so the option is ignored there.
+              headerBackButtonDisplayMode: 'minimal',
+            }}
           />
           <Stack.Screen name="recording/[id]" options={{ presentation: 'fullScreenModal' }} />
         </Stack.Protected>
