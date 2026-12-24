@@ -13,6 +13,8 @@ export const mockGallery = {
   albums: new Map<string, string[]>(),
   /** Set to make the next save throw. */
   failWith: undefined as string | undefined,
+  /** Ids passed to Asset#delete. */
+  deleted: [] as string[],
 };
 
 export function setMockGalleryPermission(current: Permission, afterRequest: Permission = current) {
@@ -49,10 +51,37 @@ export class Album {
     mockGallery.albums.set(name, [...uris]);
     return new Album(name);
   }
+
+  async getAssets() {
+    return (mockGallery.albums.get(this.id) ?? []).map((uri) => new Asset(uri));
+  }
 }
 
 export class Asset {
   constructor(readonly id: string) {}
+
+  async getUri() {
+    return this.id;
+  }
+
+  async getDuration() {
+    return 12_000;
+  }
+
+  async getCreationTime() {
+    return Date.UTC(2026, 10, 2, 12, 0);
+  }
+
+  async delete() {
+    throwIfFailing();
+    mockGallery.deleted.push(this.id);
+    mockGallery.albums.forEach((uris, name) =>
+      mockGallery.albums.set(
+        name,
+        uris.filter((uri) => uri !== this.id),
+      ),
+    );
+  }
 
   static async create(uri: string, album?: Album) {
     throwIfFailing();

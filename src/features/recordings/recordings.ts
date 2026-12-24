@@ -12,6 +12,11 @@ export function sortRecordings(recordings: readonly Recording[]): Recording[] {
   return [...recordings].sort((a, b) => b.createdAt - a.createdAt);
 }
 
+/** The list without the recording with this id (after it was deleted). */
+export function withoutRecording(recordings: readonly Recording[], id: string): Recording[] {
+  return recordings.filter((recording) => recording.id !== id);
+}
+
 /** "2 Nov 2026, 14:05" / "2 Kas 2026 14:05" in the app language. */
 export function formatRecordingDate(createdAt: number, language: string): string {
   if (!createdAt) return '';

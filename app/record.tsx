@@ -1,7 +1,8 @@
 import { useLocalSearchParams, usePreventRemove, useRouter } from 'expo-router';
 import { setStatusBarHidden, StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
-import { AppState, StyleSheet, View } from 'react-native';
+import { SymbolView } from 'expo-symbols';
+import { AppState, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { IconButton } from '@/components/IconButton';
@@ -9,10 +10,13 @@ import { CameraPermissionGate } from '@/features/camera/CameraPermissionGate';
 import { Recorder } from '@/features/camera/Recorder';
 import { useRecorderOrientationLock } from '@/features/camera/useRecorderOrientationLock';
 import { prompterText, resolveRecorderScript } from '@/features/scripts/recorderScript';
-import { useScripts } from '@/features/scripts/scriptStore';
+import { usePrompterSettings } from '@/features/prompter/usePrompterSettings';
+import { ScriptPicker } from '@/features/scripts/ScriptPicker';
+import { displayTitle } from '@/features/scripts/scripts';
+import { scriptStore, useScripts } from '@/features/scripts/scriptStore';
 import { useI18n } from '@/i18n/I18nProvider';
 import { loadLastScriptId, saveLastScriptId } from '@/storage/scripts';
-import { spacing, useTheme } from '@/theme';
+import { iconSize, opacity, radius, spacing, textStyles, touchTarget, useTheme } from '@/theme';
 
 // Full-screen recorder: the live camera fills the screen once permissions are
 // granted; until then the permission prompt is shown. Opened with ?scriptId=…
@@ -23,7 +27,15 @@ export default function RecordScreen() {
   const { t } = useI18n();
   const { scriptId } = useLocalSearchParams<{ scriptId?: string }>();
   const [lastUsedId] = useState(loadLastScriptId);
-  const script = resolveRecorderScript(useScripts(), scriptId, lastUsedId);
+  // Picked in the script sheet; wins over the script the screen was opened with.
+  const [chosenId, setChosenId] = useState<string>();
+  const [picking, setPicking] = useState(false);
+  const scripts = useScripts();
+  const { speed } = usePrompterSettings();
+  const script = resolveRecorderScript(scripts, chosenId ?? scriptId, lastUsedId);
+  const scriptTitle = script
+    ? displayTitle(script, t('common.untitled'))
+    : t('recorder.sampleScript');
 
   // Remember it so the Record tab reopens the same script next time.
   useEffect(() => {
@@ -53,16 +65,65 @@ export default function RecordScreen() {
       <StatusBar hidden />
       <CameraPermissionGate>
         <Recorder text={prompterText(script, t('sample.script'))} onBusyChange={setRecording} />
+        {recording ? null : (
+          // Which script is in the prompter, between Close and the camera switch.
+          <SafeAreaView edges={['top']} style={styles.scriptBar} pointerEvents="box-none">
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('recorder.currentScript', { title: scriptTitle })}
+              onPress={() => setPicking(true)}
+              style={({ pressed }) => [
+                styles.scriptChip,
+                { backgroundColor: colors.scrim },
+                pressed && styles.pressed,
+              ]}
+            >
+              <SymbolView
+                name={{ ios: 'doc.text', android: 'description' }}
+                tintColor={colors.onScrim}
+                size={iconSize.sm}
+              />
+              <Text
+                numberOfLines={1}
+                style={[textStyles.label, styles.scriptTitle, { color: colors.onScrim }]}
+              >
+                {scriptTitle}
+              </Text>
+              <SymbolView
+                name={{ ios: 'chevron.down', android: 'expand_more' }}
+                tintColor={colors.onScrim}
+                size={iconSize.sm}
+              />
+            </Pressable>
+          </SafeAreaView>
+        )}
       </CameraPermissionGate>
       {recording ? null : (
         <SafeAreaView edges={['top', 'left']} style={styles.close} pointerEvents="box-none">
           <IconButton
             icon={{ ios: 'xmark', android: 'close' }}
             accessibilityLabel={t('common.close')}
+            variant="overlay"
             onPress={() => router.back()}
           />
         </SafeAreaView>
       )}
+      <ScriptPicker
+        visible={picking}
+        scripts={scripts}
+        selectedId={script?.id}
+        speed={speed}
+        onSelect={(picked) => {
+          setChosenId(picked.id);
+          setPicking(false);
+        }}
+        onCreate={() => {
+          setPicking(false);
+          // Swap the recorder for the editor; its Record button comes back here.
+          router.replace({ pathname: '/script/[id]', params: { id: scriptStore.create().id } });
+        }}
+        onClose={() => setPicking(false)}
+      />
     </View>
   );
 }
@@ -79,4 +140,24 @@ const styles = StyleSheet.create({
     left: 0,
     padding: spacing.md,
   },
+  scriptBar: {
+    position: 'absolute',
+    top: 0,
+    // Clear of the Close and camera-switch buttons on either side.
+    left: touchTarget + spacing.md * 2,
+    right: touchTarget + spacing.md * 2,
+    alignItems: 'center',
+    paddingVertical: spacing.md,
+  },
+  scriptChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    maxWidth: '100%',
+    minHeight: touchTarget,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.pill,
+  },
+  scriptTitle: { flexShrink: 1 },
+  pressed: { opacity: opacity.pressed },
 });

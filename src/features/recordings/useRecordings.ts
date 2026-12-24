@@ -1,11 +1,17 @@
 import * as Sentry from '@sentry/react-native';
-import { Album, getPermissionsAsync, requestPermissionsAsync } from 'expo-media-library';
+import { Album, Asset, getPermissionsAsync, requestPermissionsAsync } from 'expo-media-library';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 
 import { ALBUM_NAME } from '@/features/camera/gallery';
 
-import { creationTimeMs, durationSeconds, sortRecordings, type Recording } from './recordings';
+import {
+  creationTimeMs,
+  durationSeconds,
+  sortRecordings,
+  withoutRecording,
+  type Recording,
+} from './recordings';
 
 type State =
   | { kind: 'loading' }
@@ -60,5 +66,27 @@ export function useRecordings() {
     }, [load]),
   );
 
-  return { state, requestAccess: () => load(true) };
+  /**
+   * Deletes the video from the gallery (not only from the album). iOS asks the
+   * user to confirm again in a system dialog; cancelling it throws, and the
+   * list is then reloaded so the row comes back. Android deletes directly.
+   */
+  const remove = useCallback(
+    async (recording: Recording) => {
+      setState((current) =>
+        current.kind === 'ready'
+          ? { kind: 'ready', recordings: withoutRecording(current.recordings, recording.id) }
+          : current,
+      );
+      try {
+        await new Asset(recording.id).delete();
+      } catch {
+        // Usually the user said no in the iOS dialog: show the list as it is.
+        await load(false);
+      }
+    },
+    [load],
+  );
+
+  return { state, requestAccess: () => load(true), reload: () => load(false), remove };
 }

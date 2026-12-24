@@ -9,7 +9,11 @@ type Props = {
   // Required: icon-only buttons have no visible text for screen readers.
   accessibilityLabel: string;
   onPress: () => void;
-  variant?: 'filled' | 'plain';
+  /**
+   * filled: on app surfaces · plain: no background (headers, rows) ·
+   * overlay: translucent dark circle for buttons drawn over the camera or video.
+   */
+  variant?: 'filled' | 'plain' | 'overlay';
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
 };
@@ -34,12 +38,17 @@ export function IconButton({
       style={({ pressed }) => [
         styles.base,
         variant === 'filled' && { backgroundColor: colors.surfaceRaised },
+        variant === 'overlay' && { backgroundColor: colors.scrim },
         pressed && styles.pressed,
         disabled && styles.disabled,
         style,
       ]}
     >
-      <SymbolView name={icon} tintColor={colors.text} size={iconSize.md} />
+      <SymbolView
+        name={icon}
+        tintColor={variant === 'overlay' ? colors.onScrim : colors.text}
+        size={iconSize.md}
+      />
     </Pressable>
   );
 }

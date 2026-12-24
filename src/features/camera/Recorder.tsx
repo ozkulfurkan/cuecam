@@ -14,6 +14,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { Button } from '@/components/Button';
 import { IconButton } from '@/components/IconButton';
+import { Notice } from '@/components/Notice';
 import { resolvePrompterBox, toFractions, type Bounds } from '@/features/prompter/boxEdit';
 import { controlsArea, prompterBox, type PrompterBox } from '@/features/prompter/layout';
 import { HOLD_DELAY_MS, Prompter } from '@/features/prompter/Prompter';
@@ -323,42 +324,18 @@ export function Recorder({ text, onBusyChange }: Props) {
         />
       ) : null}
       {boostActive ? (
-        <Text
-          accessibilityLiveRegion="polite"
-          style={[
-            textStyles.caption,
-            styles.notice,
-            styles.pausedLabel,
-            {
-              top: pausedLabelTop,
-              left: box.left,
-              width: box.width,
-              color: colors.onAccent,
-              backgroundColor: colors.accent,
-            },
-          ]}
-        >
-          {t('prompter.boost')}
-        </Text>
+        <Notice
+          message={t('prompter.boost')}
+          tone="warning"
+          style={[styles.pausedLabel, { top: pausedLabelTop, left: box.left, width: box.width }]}
+        />
       ) : null}
       {isRecording && paused ? (
-        <Text
-          style={[
-            textStyles.caption,
-            styles.notice,
-            styles.pausedLabel,
-            {
-              top: pausedLabelTop,
-              // Centered under the text box (in landscape it sits to one side).
-              left: box.left,
-              width: box.width,
-              color: colors.onScrim,
-              backgroundColor: colors.scrim,
-            },
-          ]}
-        >
-          {t('recorder.paused')}
-        </Text>
+        // Centered under the text box (in landscape it sits to one side).
+        <Notice
+          message={t('recorder.paused')}
+          style={[styles.pausedLabel, { top: pausedLabelTop, left: box.left, width: box.width }]}
+        />
       ) : null}
 
       {__DEV__ ? <PerfPanel resetKey={restartKey} style={perfPanelPosition} /> : null}
@@ -395,6 +372,7 @@ export function Recorder({ text, onBusyChange }: Props) {
             accessibilityLabel={t(
               position === 'front' ? 'recorder.switchToBack' : 'recorder.switchToFront',
             )}
+            variant="overlay"
             onPress={() => setPosition(otherPosition)}
           />
         ) : null}
@@ -407,41 +385,24 @@ export function Recorder({ text, onBusyChange }: Props) {
         pointerEvents="box-none"
       >
         {heat !== 'none' ? (
-          <Text
-            accessibilityLiveRegion="polite"
-            style={[
-              textStyles.caption,
-              styles.notice,
-              heat === 'hot'
-                ? { color: colors.onRecord, backgroundColor: colors.record }
-                : { color: colors.onAccent, backgroundColor: colors.accent },
-            ]}
-          >
-            {t(heat === 'hot' ? 'recorder.hot' : 'recorder.warm')}
-          </Text>
+          <Notice
+            message={t(heat === 'hot' ? 'recorder.hot' : 'recorder.warm')}
+            tone={heat === 'hot' ? 'error' : 'warning'}
+          />
         ) : null}
         {state.error ? (
-          <Text
-            style={[
-              textStyles.caption,
-              styles.notice,
-              { color: colors.onRecord, backgroundColor: colors.record },
-            ]}
-          >
-            {t('recorder.failed', { error: state.error })}
-          </Text>
+          <Notice message={t('recorder.failed', { error: state.error })} tone="error" />
         ) : null}
         {saveStatus && !busy ? (
-          <Text
-            accessibilityLiveRegion={saveStatus.interruptedBy ? 'assertive' : 'polite'}
-            style={[
-              textStyles.caption,
-              styles.notice,
-              { color: colors.text, backgroundColor: colors.surface },
-            ]}
-          >
-            {saveNotice(saveStatus.status, saveStatus.interruptedBy, t)}
-          </Text>
+          <Notice
+            message={saveNotice(saveStatus.status, saveStatus.interruptedBy, t)}
+            tone={
+              saveStatus.status.kind === 'saved' || saveStatus.status.kind === 'saving'
+                ? 'info'
+                : 'error'
+            }
+            live={saveStatus.interruptedBy ? 'assertive' : 'polite'}
+          />
         ) : null}
         {saveStatus?.status.kind === 'permission-denied' &&
         saveStatus.status.canOpenSettings &&
@@ -500,13 +461,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.md,
     padding: spacing.lg,
-  },
-  notice: {
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
-    borderRadius: radius.sm,
-    overflow: 'hidden',
-    textAlign: 'center',
   },
   pausedLabel: {
     position: 'absolute',

@@ -7,6 +7,7 @@ import * as reanimatedModule from 'react-native-reanimated';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import * as visionCameraModule from 'react-native-vision-camera';
 
+import { prompterSettingsStore } from '@/features/prompter/usePrompterSettings';
 import { savePendingRecording } from '@/storage/pendingRecording';
 import { storage } from '@/storage/storage';
 
@@ -116,6 +117,7 @@ function prompterOffset() {
 beforeEach(() => {
   jest.useFakeTimers();
   storage.clearAll();
+  prompterSettingsStore.resetForTests();
 });
 
 afterEach(() => {

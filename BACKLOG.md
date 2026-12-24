@@ -246,6 +246,43 @@ Claude bu dosyayı **yukarıdan aşağıya** işler. Sıra önemlidir; bir işin
     5. Basılı tutarken kaydırıcıları ve kayıt düğmesini kullanmayı dene → onlar normal çalışmalı.
     6. Akış hızlanırken takılma/sarsıntı var mı bak (özellikle yüksek hızda).
 
+## Ek istekler · Tasarım ve kullanılabilirlik (Furkan, 2026-12-24)
+
+- [x] **PRM-36** Tekil tasarım dili ve ekran hataları — BULUT
+  - Kabul: tüm sekmelerde aynı başlık yerleşimi; boş/izin/hata durumları tek bileşenle; kamera üstündeki düğme ve bildirimler tek stil; bilinen ekran hataları giderildi.
+  - Durum — yeni ortak bileşenler (`src/components`): `ScreenHeader` (sekme başlıkları aynı yükseklik/boşluk), `EmptyState` (ikon + başlık + açıklama + düğmeler: Senaryolar, Kayıtlar, izin kapısı, editör), `Notice` (kamera üstü bant: bilgi/uyarı/hata tonları), `Section` + `ListItem` (Ayarlar grupları ve Hakkında bağlantıları), `IconButton` `overlay` türü (kamera/video üstünde yarı saydam koyu daire). Kullanılmayan `PlaceholderScreen` silindi.
+  - Düzeltilen hatalar:
+    - Hız/yazı boyutu ekranlar arasında senkron değildi: kayıtta değiştirince Ayarlar sekmesi eski değeri, Senaryolar listesi ve editör eski okuma süresini gösteriyordu. Artık ortak depo (`prompterSettingsStore`, `useSyncExternalStore`), testli.
+    - Türkçe arayüzde editördeki kırmızı kayıt düğmesi "Kaydet" yazıyordu ("save" gibi okunuyor) → "Kayda başla".
+    - Kayıtlar sekmesi yüklenirken boş beyaz ekran → yükleniyor göstergesi; yükleme hatasında "Tekrar dene" düğmesi.
+    - Geçersiz/silinmiş bir senaryo açılınca editör boş ekran gösteriyordu → "Bu senaryo artık yok" + Kapat.
+    - Kayıt ekranındaki kaydetme bildirimi diğer bantlardan farklı renkteydi (açık kart) → hepsi aynı `Notice` stili; hata durumları kırmızı.
+  - Ayarlar: gruplar küçük başlık + kart + dipnot düzeninde; yazı boyutu kaydırıcısının altında canlı önizleme; Hakkında bağlantıları ikonlu satırlar (dış bağlantılarda ↗).
+
+- [~] **PRM-37** Kayıt ekranında senaryo seçimi — CİHAZ
+  - Kabul: kayıt ekranında hangi senaryonun okunduğu görünüyor; kameradan çıkmadan başka senaryo seçilebiliyor.
+  - Durum: üst ortada (Kapat ile kamera değiştirme arasında) senaryo adı etiketi; dokununca senaryo listesi açılıyor (kelime sayısı + okuma süresi, seçili olan işaretli), seçince metin başa dönüp değişiyor ve "son kullanılan" olarak hatırlanıyor. Listenin altındaki "Yeni senaryo yaz" kayıt ekranını editörle değiştirir. Etiket kayıt/geri sayım sırasında gizli. Senaryo yokken etiket "Örnek senaryo". Senaryolar boşken listede "Örnek senaryoyla dene" düğmesi doğrudan kayıt ekranını açar. Testli (`__tests__/navigation.test.tsx`).
+  - Cihazda nasıl test edilir:
+    1. En az iki senaryo oluştur. Kayıt sekmesi → üst ortada son düzenlenen senaryonun adı görünmeli.
+    2. Etikete dokun → liste açılmalı (iPhone'da alttan kart, Android'de tam ekran); seçili olanın yanında ✓.
+    3. Diğer senaryoyu seç → liste kapanmalı, metin kutusunda yeni senaryo en baştan görünmeli.
+    4. Bir kayıt yapıp durdur, sonra senaryo değiştir → yeni metin baştan başlamalı (önceki kaydın sonunda kalmamalı).
+    5. Kayıt ekranını kapatıp Kayıt sekmesini yeniden aç → son seçilen senaryo gelmeli.
+    6. Telefon yataydayken etikete dokun → liste yatayda da açılmalı ve kapanınca kamera bozulmadan dönmeli.
+    7. Kayda bas → geri sayım ve kayıt sırasında etiket görünmemeli.
+    8. Tüm senaryoları sil → Senaryolar ekranında "Örnek senaryoyla dene" → kayıt ekranı, etikette "Örnek senaryo".
+
+- [~] **PRM-38** Kayıt silme — CİHAZ
+  - Kabul: Kayıtlar sekmesinden bir video onayla silinebiliyor.
+  - Durum: her satırda çöp kutusu düğmesi (ayrıca satıra uzun basma); onay penceresi → video galeriden silinir (yalnız albümden değil), liste anında güncellenir. iOS ayrıca kendi sistem onayını sorar; orada vazgeçilirse liste yeniden yüklenir ve video yerinde kalır. Boş Kayıtlar ekranında "Video çek" düğmesi.
+  - Cihazda nasıl test edilir:
+    1. İki kısa video çek → Kayıtlar sekmesi.
+    2. Bir satırdaki çöp kutusuna bas → "Bu kayıt silinsin mi?" → Sil. iPhone'da ikinci (sistem) onayı da ver → satır kaybolmalı; Galeri/Fotoğraflar'da "Prompter" albümünde de olmamalı (iPhone: "Son Silinenler"e gider).
+    3. iPhone: sistem onayında "Vazgeç" → video listede kalmalı.
+    4. Diğer satıra uzun bas → aynı onay penceresi çıkmalı.
+    5. ⚠️ Android: uygulamayı silip yeniden kurduktan sonra, eski kurulumun çektiği bir videoyu silmeyi dene. Android 11+ bu durumda ek izin isteyebilir veya silmeyi reddedebilir; olan davranışı (hata/onay/silindi) not et.
+    6. Hepsini sil → "Henüz kayıt yok" + "Video çek" düğmesi kayıt ekranını açmalı.
+
 ## Sprint 6 · Yayın
 
 - [x] **PRM-28** İkon, açılış ekranı, uygulama adı — BULUT, FURKAN

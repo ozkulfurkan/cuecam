@@ -27,11 +27,13 @@ export default function RecordingPlayerScreen() {
         <IconButton
           icon={{ ios: 'xmark', android: 'close' }}
           accessibilityLabel={t('common.close')}
+          variant="overlay"
           onPress={() => router.back()}
         />
         <IconButton
           icon={{ ios: 'square.and.arrow.up', android: 'share' }}
           accessibilityLabel={t('recordings.share')}
+          variant="overlay"
           onPress={() => shareRecording(uri)}
         />
       </SafeAreaView>
