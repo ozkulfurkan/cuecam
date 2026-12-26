@@ -1,0 +1,62 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "version": "1.0.0",
+    "release": {
+      "automaticRelease": true
+    },
+    "info": {
+      "tr": {
+        "title": "Cue Cam: Prompter Kamera",
+        "subtitle": "Senaryonu kameraya bakarak oku",
+        "privacyPolicyUrl": "https://ozkulfurkan.github.io/cuecam/privacy/tr.html",
+        "privacyChoicesUrl": "https://ozkulfurkan.github.io/cuecam/privacy/tr.html",
+        "promoText": "Doğrudan izleyicine bak: kayıt yaparken senaryon kameranın hemen altında akar. Hesap yok, filigran yok, senaryoların telefonunda kalır.",
+        "description": "Cue Cam telefonunu kameralı bir prompter'a dönüştürür. Senaryon lensin hemen altında dar bir sütunda akar; böylece doğal bir şekilde okurken doğrudan izleyicine bakarsın — gözünü kaçırmak ya da ezberlemek yok.\n\nSENARYONLA KAYDET\n• Video ve ses kaydedilirken yazı kameranın yanında akıcı şekilde akar\n• 3-2-1 geri sayım, ardından yazı akmadan önce kısa bir hazırlık payı\n• Ön veya arka kamera, dikey veya yatay\n• 720p, 1080p veya 4K\n• Her çekim galerinde \"Prompter\" albümüne kaydedilir\n\nKONTROL SENDE\n• Duraklatmak için yazıya dokun, devam etmek için tekrar dokun\n• 2 kat hızlı akıtmak için ekrana basılı tut\n• Kayıt sırasında hızı ve yazı boyutunu değiştir\n• Yazı kutusunu sürükleyip boyutlandırarak lense istediğin kadar yaklaştır\n• Bluetooth kumanda ve klavye: tek tıkla duraklat, hızlandır, atla\n\nYAZ VE DÜZENLE\n• Senaryo yaz, yapıştır veya .txt dosyası içe aktar\n• Her senaryonun senin hızındaki okuma süresini gör\n• Senaryolarında ara, istediğini tek dokunuşla kaydet\n• Kayıtlarını uygulamada izle ve paylaş\n\nGERÇEK ÇEKİMLER İÇİN\n• Uzun çekimlerde kare kaybı yok\n• Depolama dolarsa, telefon ısınırsa veya arama gelirse kayıt güvenle durur ve videon korunur\n• Dikeyde ve yatayda sade ekran düzeni\n\nGİZLİLİK ÖNCELİKLİ\nHesap yok, reklam yok. Senaryoların ve videoların telefonunda kalır, hiçbir yere yüklenmez.\n\nYouTube videoları, Reels, TikTok, vlog, online eğitim, sunum, video mesaj ve konuşmalar için ideal.",
+        "keywords": [
+          "teleprompter",
+          "otomatik",
+          "metin",
+          "senaryo",
+          "video",
+          "kayıt",
+          "vlog",
+          "reels",
+          "tiktok",
+          "sunum",
+          "konuşma",
+          "youtube",
+          "okuma"
+        ],
+        "supportUrl": "https://ozkulfurkan.github.io/cuecam/support/tr.html",
+        "marketingUrl": "https://ozkulfurkan.github.io/cuecam/tr.html"
+      },
+      "en-US": {
+        "title": "Cue Cam: Teleprompter Video",
+        "subtitle": "Read your script on camera",
+        "promoText": "Look straight at your audience: your script scrolls right under the camera while you record. No account, no watermark, scripts stay on your phone.",
+        "description": "Cue Cam turns your phone into a teleprompter camera. Your script scrolls in a narrow column right under the lens, so you read naturally while looking straight at your audience — no more glancing away or memorizing lines.\n\nRECORD WITH YOUR SCRIPT\n• Text scrolls smoothly next to the camera while video and sound are recorded\n• 3-2-1 countdown, then a short pause before the text starts to scroll\n• Front or back camera, portrait or landscape\n• 720p, 1080p or 4K\n• Every take is saved to a \"Prompter\" album in your gallery\n\nSTAY IN CONTROL\n• Tap the text to pause, tap again to continue\n• Hold the screen to scroll twice as fast\n• Change speed and text size while recording\n• Drag and resize the text box to put it as close to the lens as you like\n• Bluetooth remotes and keyboards: pause, speed and jump with a click\n\nWRITE AND ORGANIZE\n• Write, paste or import .txt scripts\n• See the reading time of each script at your speed\n• Search your scripts and record any of them in one tap\n• Watch and share your recordings from the app\n\nBUILT FOR REAL SHOOTS\n• Long takes without dropped frames\n• Recording stops safely and keeps your video if storage runs out, the phone overheats or a call comes in\n• Clean layout in portrait and landscape\n\nPRIVATE BY DESIGN\nNo account and no ads. Your scripts and videos stay on your phone and are never uploaded.\n\nPerfect for YouTube videos, Reels, TikTok, vlogs, online courses, presentations, video messages and speeches.",
+        "keywords": [
+          "prompter",
+          "autocue",
+          "selfie",
+          "vlog",
+          "reels",
+          "tiktok",
+          "presentation",
+          "speech",
+          "recorder",
+          "lines",
+          "speaker",
+          "youtube",
+          "talk"
+        ],
+        "supportUrl": "https://ozkulfurkan.github.io/cuecam/support/",
+        "marketingUrl": "https://ozkulfurkan.github.io/cuecam/",
+        "privacyPolicyUrl": "https://ozkulfurkan.github.io/cuecam/privacy/",
+        "privacyChoicesUrl": "https://ozkulfurkan.github.io/cuecam/privacy/"
+      }
+    },
+    "categories": ["PHOTO_AND_VIDEO", "PRODUCTIVITY"]
+  }
+}
