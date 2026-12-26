@@ -19,10 +19,11 @@ const monochrome = glyph
   .replace(/fill="#[0-9A-F]{6}"/gi, 'fill="#FFFFFF"')
   .replace(/stroke="#[0-9A-F]{6}"/gi, 'stroke="#FFFFFF"');
 
-// Mirrors darkPalette (src/theme/palettes.ts).
-const BACKGROUND = '#0B0B0F';
-const BACKGROUND_TOP = '#1C1C24';
-const gradient = `radial-gradient(circle at 50% 30%, ${BACKGROUND_TOP}, ${BACKGROUND} 70%)`;
+// Brand burgundy (mirrors BRAND_BACKGROUND in app.config.ts): lighter at the
+// top left, deep wine at the bottom right, so the white glyph pops.
+const BACKGROUND = '#5A0A1C';
+const BACKGROUND_TOP = '#A51D3A';
+const gradient = `radial-gradient(circle at 30% 20%, ${BACKGROUND_TOP}, #7A1028 45%, ${BACKGROUND} 100%)`;
 
 /**
  * size: output pixels; scale: glyph size relative to the canvas;
@@ -70,8 +71,8 @@ await page.setContent(`
     font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif">
     <img src="${dataUri(glyph)}" style="width:320px;height:320px">
     <div>
-      <div style="color:#F5F5F7;font-size:84px;font-weight:800;letter-spacing:-2px">Cue Cam</div>
-      <div style="color:#9A9AA5;font-size:34px;margin-top:12px">Teleprompter + camera</div>
+      <div style="color:#FFFFFF;font-size:84px;font-weight:800;letter-spacing:-2px">Cue Cam</div>
+      <div style="color:#F3D6DC;font-size:34px;margin-top:12px">Teleprompter + camera</div>
     </div>
   </body>`);
 await page.screenshot({ path: resolve(root, 'store/graphics/play-feature-graphic.png') });

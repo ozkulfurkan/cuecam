@@ -1,10 +1,21 @@
 import { useRouter } from 'expo-router';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SymbolView } from 'expo-symbols';
+import {
+  ActivityIndicator,
+  Alert,
+  FlatList,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 
 import { Button } from '@/components/Button';
+import { Card } from '@/components/Card';
+import { EmptyState } from '@/components/EmptyState';
 import { IconButton } from '@/components/IconButton';
 import { Screen } from '@/components/Screen';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { ALBUM_NAME } from '@/features/camera/gallery';
 import { formatDuration } from '@/features/camera/recording';
 import { formatRecordingDate, type Recording } from '@/features/recordings/recordings';
@@ -17,7 +28,7 @@ export default function RecordingsScreen() {
   const router = useRouter();
   const { colors } = useTheme();
   const { t, language } = useI18n();
-  const { state, requestAccess } = useRecordings();
+  const { state, requestAccess, reload, remove } = useRecordings();
 
   const play = (recording: Recording) =>
     router.push({
@@ -25,30 +36,40 @@ export default function RecordingsScreen() {
       params: { id: recording.id, uri: recording.uri },
     });
 
-  const message = (text: string) => (
-    <Text style={[textStyles.body, styles.center, { color: colors.textMuted }]}>{text}</Text>
-  );
+  const confirmDelete = (recording: Recording, date: string) => {
+    Alert.alert(t('recordings.deleteTitle'), t('recordings.deleteBody', { date }), [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('common.delete'), style: 'destructive', onPress: () => remove(recording) },
+    ]);
+  };
 
   return (
     <Screen padded={false}>
-      <Text
-        accessibilityRole="header"
-        style={[textStyles.title, styles.title, { color: colors.text }]}
-      >
-        {t('recordings.title')}
-      </Text>
+      <ScreenHeader title={t('recordings.title')} />
 
-      {state.kind === 'needs-permission' ? (
-        <View style={styles.empty}>
-          {message(t('recordings.permission'))}
-          <Button label={t('recordings.allow')} onPress={requestAccess} style={styles.action} />
+      {state.kind === 'loading' ? (
+        <View style={styles.loading}>
+          <ActivityIndicator color={colors.accent} accessibilityLabel={t('common.loading')} />
         </View>
       ) : null}
 
+      {state.kind === 'needs-permission' ? (
+        <EmptyState
+          icon={{ ios: 'photo.on.rectangle', android: 'photo_library' }}
+          title={t('recordings.permissionTitle')}
+          body={t('recordings.permission')}
+        >
+          <Button label={t('recordings.allow')} onPress={requestAccess} />
+        </EmptyState>
+      ) : null}
+
       {state.kind === 'error' ? (
-        <View style={styles.empty}>
-          {message(t('recordings.loadFailed', { error: state.message }))}
-        </View>
+        <EmptyState
+          icon={{ ios: 'exclamationmark.triangle', android: 'error' }}
+          body={t('recordings.loadFailed', { error: state.message })}
+        >
+          <Button label={t('common.retry')} variant="secondary" onPress={reload} />
+        </EmptyState>
       ) : null}
 
       {state.kind === 'ready' ? (
@@ -57,32 +78,30 @@ export default function RecordingsScreen() {
           keyExtractor={(recording) => recording.id}
           contentContainerStyle={[styles.list, state.recordings.length === 0 && styles.grow]}
           ListEmptyComponent={
-            <View style={styles.empty}>
-              <Text style={[textStyles.subtitle, { color: colors.text }]}>
-                {t('recordings.emptyTitle')}
-              </Text>
-              {message(t('recordings.emptyBody', { album: ALBUM_NAME }))}
-            </View>
+            <EmptyState
+              icon={{ ios: 'film.stack', android: 'video_library' }}
+              title={t('recordings.emptyTitle')}
+              body={t('recordings.emptyBody', { album: ALBUM_NAME })}
+            >
+              <Button label={t('recordings.recordFirst')} onPress={() => router.push('/record')} />
+            </EmptyState>
           }
           renderItem={({ item }) => {
             const date = formatRecordingDate(item.createdAt, language);
             return (
-              <View
-                style={[
-                  styles.row,
-                  { backgroundColor: colors.surface, borderColor: colors.border },
-                ]}
-              >
+              <Card style={styles.row}>
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={t('recordings.play', { date })}
+                  accessibilityHint={t('recordings.longPressHint')}
                   onPress={() => play(item)}
+                  onLongPress={() => confirmDelete(item, date)}
                   style={({ pressed }) => [styles.rowBody, pressed && styles.pressed]}
                 >
-                  <View style={[styles.thumb, { backgroundColor: colors.surfaceRaised }]}>
+                  <View style={[styles.thumb, { backgroundColor: colors.accentSoft }]}>
                     <SymbolView
                       name={{ ios: 'play.fill', android: 'play_arrow' }}
-                      tintColor={colors.text}
+                      tintColor={colors.accent}
                       size={iconSize.md}
                     />
                   </View>
@@ -99,7 +118,13 @@ export default function RecordingsScreen() {
                   variant="plain"
                   onPress={() => shareRecording(item.uri)}
                 />
-              </View>
+                <IconButton
+                  icon={{ ios: 'trash', android: 'delete' }}
+                  accessibilityLabel={t('recordings.delete', { date })}
+                  variant="plain"
+                  onPress={() => confirmDelete(item, date)}
+                />
+              </Card>
             );
           }}
         />
@@ -109,24 +134,15 @@ export default function RecordingsScreen() {
 }
 
 const styles = StyleSheet.create({
-  title: { paddingHorizontal: spacing.lg, paddingVertical: spacing.sm },
+  loading: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   list: { gap: spacing.sm, paddingHorizontal: spacing.lg, paddingBottom: spacing.xl },
   grow: { flexGrow: 1 },
-  empty: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.sm,
-    padding: spacing.lg,
-  },
-  action: { alignSelf: 'stretch', marginTop: spacing.md },
-  center: { textAlign: 'center' },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingRight: spacing.sm,
-    borderRadius: radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
+    gap: 0,
+    padding: 0,
+    paddingRight: spacing.xs,
   },
   rowBody: {
     flex: 1,
@@ -142,6 +158,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  meta: { gap: spacing.xs },
+  meta: { flex: 1, gap: spacing.xs },
   pressed: { opacity: opacity.pressed },
 });

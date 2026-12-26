@@ -143,6 +143,18 @@ değiştirdin). Onay gelince:
    npx eas-cli build -p ios --profile production --auto-submit
    ```
 
+   **Otomatik (EAS Workflow):** `.eas/workflows/testflight.yml`, `main`'e her push'ta iOS
+   production derlemesini alır ve TestFlight'a yükler (Expo projesi GitHub'a bağlı olmalı:
+   expo.dev → cuecam → Project settings → GitHub). Bulutta soru sorulamadığı için bir kez,
+   kendi bilgisayarında:
+
+   ```bash
+   npx eas-cli credentials -p ios      # production: dağıtım sertifikası + profil oluştur
+   npx eas-cli submit -p ios --latest  # ilk gönderimde App Store Connect API anahtarını EAS'e kaydet
+   ```
+
+   İlerleme: expo.dev → cuecam → Workflows.
+
 3. **TestFlight** → Internal testing → kendini ekle → iPhone'da TestFlight'tan kur → Adım 1'deki
    kontroller + `docs/test-matrix.md` iOS sütunu (PRM-32).
 4. App Store Connect → uygulama:

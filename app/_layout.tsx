@@ -50,7 +50,17 @@ function RootStack() {
   return (
     <NavigationThemeProvider value={navigationTheme}>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
-      <Stack screenOptions={{ headerShown: false }}>
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          // Pushed screens (the editor) get a flat header in the page color.
+          headerShadowVisible: false,
+          headerStyle: { backgroundColor: colors.background },
+          headerTintColor: colors.accent,
+          headerTitleStyle: { color: colors.text, fontWeight: '700' },
+          contentStyle: { backgroundColor: colors.background },
+        }}
+      >
         {/* Until the intro is done it is the only route; completing it (or
             restarting it from Settings) flips the guards and navigates. */}
         <Stack.Protected guard={!onboarded}>

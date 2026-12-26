@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { Card } from '@/components/Card';
 import { IconButton } from '@/components/IconButton';
 import { formatDuration } from '@/features/camera/recording';
 import { useI18n } from '@/i18n/I18nProvider';
@@ -24,7 +25,7 @@ export function ScriptRow({ script, speed, onOpen, onRecord }: Props) {
   const seconds = estimateReadingSeconds(words, speed);
 
   return (
-    <View style={[styles.row, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+    <Card style={styles.row}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={title}
@@ -39,19 +40,35 @@ export function ScriptRow({ script, speed, onOpen, onRecord }: Props) {
             {preview(script.body)}
           </Text>
         ) : null}
-        <Text style={[textStyles.caption, { color: colors.textMuted }]}>
-          {`${t('scripts.words', { count: words })} · ${t('scripts.readingTime', {
-            time: formatDuration(seconds),
-            speed,
-          })}`}
-        </Text>
+        {/* Word count and reading time as small chips. */}
+        <View style={styles.chips}>
+          <Text
+            style={[
+              textStyles.caption,
+              styles.chip,
+              { color: colors.textMuted, backgroundColor: colors.surfaceRaised },
+            ]}
+          >
+            {t('scripts.words', { count: words })}
+          </Text>
+          <Text
+            style={[
+              textStyles.caption,
+              styles.chip,
+              { color: colors.accent, backgroundColor: colors.accentSoft },
+            ]}
+          >
+            {t('scripts.readingTime', { time: formatDuration(seconds), speed })}
+          </Text>
+        </View>
       </Pressable>
       <IconButton
-        icon={{ ios: 'video', android: 'videocam' }}
+        icon={{ ios: 'video.fill', android: 'videocam' }}
         accessibilityLabel={t('scripts.recordThis', { title })}
+        variant="accent"
         onPress={onRecord}
       />
-    </View>
+    </Card>
   );
 }
 
@@ -59,11 +76,15 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
-    padding: spacing.md,
-    borderRadius: radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
+    gap: spacing.md,
   },
   body: { flex: 1, gap: spacing.xs },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, marginTop: spacing.xs },
+  chip: {
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xxs,
+    borderRadius: radius.pill,
+    overflow: 'hidden',
+  },
   pressed: { opacity: opacity.pressed },
 });

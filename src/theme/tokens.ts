@@ -1,6 +1,8 @@
 import type { TextStyle } from 'react-native';
 
 export const spacing = {
+  /** Hairline gaps, e.g. the vertical padding of small chips. */
+  xxs: 2,
   xs: 4,
   sm: 8,
   md: 16,
@@ -9,9 +11,9 @@ export const spacing = {
 } as const;
 
 export const radius = {
-  sm: 8,
-  md: 12,
-  lg: 20,
+  sm: 10,
+  md: 14,
+  lg: 22,
   pill: 999,
 } as const;
 
@@ -19,7 +21,7 @@ export const fontSize = {
   caption: 13,
   body: 16,
   subtitle: 20,
-  title: 28,
+  title: 34,
   /** Full-screen numbers, e.g. the recording countdown. */
   display: 120,
 } as const;
@@ -47,10 +49,22 @@ export const opacity = {
 export const frameBorderWidth = 2;
 
 export const sliderSize = {
-  track: 4,
-  thumb: 24,
-  thumbBorder: 2,
+  track: 6,
+  thumb: 26,
+  thumbBorder: 3,
 } as const;
+
+/** Soft shadow for raised cards on light backgrounds (iOS shadow / Android elevation). */
+export const cardShadow = {
+  shadowColor: '#000000',
+  shadowOpacity: 0.06,
+  shadowRadius: 12,
+  shadowOffset: { width: 0, height: 4 },
+  elevation: 2,
+} as const;
+
+/** Height of the main buttons (taller than the minimum touch target). */
+export const buttonHeight = 52;
 
 export const recordButtonSize = {
   outer: 76,
@@ -60,9 +74,12 @@ export const recordButtonSize = {
 } as const;
 
 export const textStyles = {
-  title: { fontSize: fontSize.title, lineHeight: 34, fontWeight: '700' },
-  subtitle: { fontSize: fontSize.subtitle, lineHeight: 26, fontWeight: '600' },
+  // Large, tight titles in the style of current iOS / Material 3 apps.
+  title: { fontSize: fontSize.title, lineHeight: 41, fontWeight: '800', letterSpacing: -0.8 },
+  subtitle: { fontSize: fontSize.subtitle, lineHeight: 26, fontWeight: '700', letterSpacing: -0.3 },
   body: { fontSize: fontSize.body, lineHeight: 22, fontWeight: '400' },
-  label: { fontSize: fontSize.body, lineHeight: 20, fontWeight: '600' },
+  label: { fontSize: fontSize.body, lineHeight: 20, fontWeight: '600', letterSpacing: -0.1 },
   caption: { fontSize: fontSize.caption, lineHeight: 18, fontWeight: '400' },
+  /** Small caps-style section headings. */
+  overline: { fontSize: fontSize.caption, lineHeight: 16, fontWeight: '700', letterSpacing: 0.8 },
 } as const satisfies Record<string, TextStyle>;

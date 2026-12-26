@@ -1,15 +1,17 @@
 import Constants from 'expo-constants';
 import { useState } from 'react';
-import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, ScrollView, StyleSheet, Text } from 'react-native';
 
 import { Button } from '@/components/Button';
-import { Card } from '@/components/Card';
+import { ListItem } from '@/components/ListItem';
 import { Screen } from '@/components/Screen';
+import { ScreenHeader } from '@/components/ScreenHeader';
+import { Section } from '@/components/Section';
 import { SegmentedControl } from '@/components/SegmentedControl';
 import { Slider } from '@/components/Slider';
 import { qualityLabel } from '@/features/camera/videoQuality';
 import { onboardingStore } from '@/features/onboarding/onboardingStore';
-import { FONT_SIZE_RANGE, SPEED_RANGE } from '@/features/prompter/scroll';
+import { FONT_SIZE_RANGE, lineHeightFor, SPEED_RANGE } from '@/features/prompter/scroll';
 import { usePrompterSettings } from '@/features/prompter/usePrompterSettings';
 import { useI18n } from '@/i18n/I18nProvider';
 import type { LanguagePreference } from '@/i18n/translate';
@@ -20,7 +22,7 @@ import {
   VIDEO_QUALITIES,
   type VideoQuality,
 } from '@/storage/appSettings';
-import { spacing, textStyles, useTheme } from '@/theme';
+import { radius, spacing, textStyles, useTheme } from '@/theme';
 
 // Mirroring the recorded video (PRM-11) is deferred, so it has no setting here.
 export default function SettingsScreen() {
@@ -34,9 +36,7 @@ export default function SettingsScreen() {
   // error boundary reports — the same path a real rendering bug would take.
   if (crash) throw new Error('Sentry test crash (dev only)');
 
-  const heading = [textStyles.subtitle, { color: colors.text }];
   const label = [textStyles.label, { color: colors.text }];
-  const hint = [textStyles.caption, { color: colors.textMuted }];
 
   const languages: { value: LanguagePreference; label: string }[] = [
     { value: 'system', label: t('settings.languageSystem') },
@@ -47,15 +47,9 @@ export default function SettingsScreen() {
 
   return (
     <Screen padded={false}>
+      <ScreenHeader title={t('settings.title')} />
       <ScrollView contentContainerStyle={styles.content}>
-        <Text accessibilityRole="header" style={[textStyles.title, { color: colors.text }]}>
-          {t('settings.title')}
-        </Text>
-
-        <Text accessibilityRole="header" style={heading}>
-          {t('settings.prompter')}
-        </Text>
-        <Card>
+        <Section title={t('settings.prompter')} footer={t('settings.prompterHint')}>
           <Text style={label}>{t('prompter.speed', { value: prompter.speed })}</Text>
           <Slider
             value={prompter.speed}
@@ -74,13 +68,26 @@ export default function SettingsScreen() {
             onChange={prompter.setFontSize}
             accessibilityLabel={t('prompter.sizeLabel')}
           />
-          <Text style={hint}>{t('settings.prompterHint')}</Text>
-        </Card>
+          {/* Live preview of the chosen size, on the same backing as in the recorder. */}
+          <Text
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            numberOfLines={2}
+            style={[
+              styles.preview,
+              {
+                fontSize: prompter.fontSize,
+                lineHeight: lineHeightFor(prompter.fontSize),
+                color: colors.onScrim,
+                backgroundColor: colors.scrim,
+              },
+            ]}
+          >
+            {t('settings.sizePreview')}
+          </Text>
+        </Section>
 
-        <Text accessibilityRole="header" style={heading}>
-          {t('settings.video')}
-        </Text>
-        <Card>
+        <Section title={t('settings.video')} footer={t('settings.qualityHint')}>
           <Text style={label}>{t('settings.quality')}</Text>
           <SegmentedControl
             options={VIDEO_QUALITIES.map((value) => ({ value, label: qualityLabel(value) }))}
@@ -91,57 +98,49 @@ export default function SettingsScreen() {
             }}
             accessibilityLabel={t('settings.quality')}
           />
-          <Text style={hint}>{t('settings.qualityHint')}</Text>
-        </Card>
+        </Section>
 
-        <Text accessibilityRole="header" style={heading}>
-          {t('settings.language')}
-        </Text>
-        <Card>
+        <Section title={t('settings.language')}>
           <SegmentedControl
             options={languages}
             value={preference}
             onChange={setPreference}
             accessibilityLabel={t('settings.language')}
           />
-        </Card>
+        </Section>
 
-        <Text accessibilityRole="header" style={heading}>
-          {t('settings.about')}
-        </Text>
-        <Card>
-          <Button
+        <Section
+          title={t('settings.about')}
+          footer={t('settings.version', { version: Constants.expoConfig?.version ?? '—' })}
+        >
+          <ListItem
             label={t('settings.showIntro')}
-            variant="secondary"
+            icon={{ ios: 'sparkles', android: 'auto_awesome' }}
             onPress={onboardingStore.restart}
           />
-          <Button
+          <ListItem
             label={t('settings.privacyPolicy')}
-            variant="secondary"
+            icon={{ ios: 'hand.raised', android: 'privacy_tip' }}
+            trailing="external"
             onPress={() => Linking.openURL(privacyPolicyUrl(language))}
           />
-          <Button
+          <ListItem
             label={t('settings.contact')}
-            variant="secondary"
+            icon={{ ios: 'questionmark.circle', android: 'help' }}
+            trailing="external"
             onPress={() => Linking.openURL(supportUrl(language))}
           />
-          <Text style={hint}>
-            {t('settings.version', { version: Constants.expoConfig?.version ?? '—' })}
-          </Text>
-        </Card>
+        </Section>
 
         {__DEV__ ? (
-          <View style={styles.developer}>
-            <Text accessibilityRole="header" style={heading}>
-              {t('settings.developer')}
-            </Text>
+          <Section title={t('settings.developer')}>
             <Button
               label={t('settings.testCrash')}
               variant="record"
               accessibilityHint={t('settings.testCrashHint')}
               onPress={() => setCrash(true)}
             />
-          </View>
+          </Section>
         ) : null}
       </ScrollView>
     </Screen>
@@ -150,8 +149,16 @@ export default function SettingsScreen() {
 
 const styles = StyleSheet.create({
   content: {
-    gap: spacing.md,
-    padding: spacing.lg,
+    gap: spacing.lg,
+    paddingHorizontal: spacing.lg,
+    paddingBottom: spacing.xl,
   },
-  developer: { gap: spacing.md },
+  preview: {
+    marginTop: spacing.xs,
+    padding: spacing.sm,
+    borderRadius: radius.md,
+    overflow: 'hidden',
+    fontWeight: '600',
+    textAlign: 'center',
+  },
 });

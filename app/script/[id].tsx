@@ -16,6 +16,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
+import { EmptyState } from '@/components/EmptyState';
 import { IconButton } from '@/components/IconButton';
 import { TextField } from '@/components/TextField';
 import { formatDuration } from '@/features/camera/recording';
@@ -23,8 +24,8 @@ import { appendText, titleFromFileName } from '@/features/scripts/importText';
 import { countWords, estimateReadingSeconds } from '@/features/scripts/readingTime';
 import { displayTitle } from '@/features/scripts/scripts';
 import { scriptStore, useScript } from '@/features/scripts/scriptStore';
+import { usePrompterSettings } from '@/features/prompter/usePrompterSettings';
 import { useI18n } from '@/i18n/I18nProvider';
-import { loadPrompterSettings } from '@/storage/prompterSettings';
 import { radius, spacing, textStyles, useTheme } from '@/theme';
 
 const errorMessage = (error: unknown) => (error instanceof Error ? error.message : String(error));
@@ -36,7 +37,7 @@ export default function ScriptEditorScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const script = useScript(id);
   const [notice, setNotice] = useState<string>();
-  const { speed } = loadPrompterSettings();
+  const { speed } = usePrompterSettings();
 
   // A script opened via "New" and left without any text is not worth keeping.
   useEffect(
@@ -47,7 +48,19 @@ export default function ScriptEditorScreen() {
     [id],
   );
 
-  if (!script) return null;
+  if (!script) {
+    // Opened with an id that no longer exists (e.g. deleted elsewhere).
+    return (
+      <SafeAreaView edges={['bottom', 'left', 'right']} style={styles.flex}>
+        <EmptyState
+          icon={{ ios: 'doc.questionmark', android: 'find_in_page' }}
+          body={t('editor.notFound')}
+        >
+          <Button label={t('common.close')} variant="secondary" onPress={() => router.back()} />
+        </EmptyState>
+      </SafeAreaView>
+    );
+  }
 
   const words = countWords(script.body);
   const title = displayTitle(script, t('common.untitled'));
@@ -134,7 +147,7 @@ export default function ScriptEditorScreen() {
           style={[
             textStyles.body,
             styles.body,
-            { color: colors.text, backgroundColor: colors.surface, borderColor: colors.border },
+            { color: colors.text, backgroundColor: colors.surface },
           ]}
         />
         <Text style={[textStyles.caption, { color: colors.textMuted }]}>
@@ -154,6 +167,7 @@ export default function ScriptEditorScreen() {
         <View style={styles.actions}>
           <Button
             label={t('editor.paste')}
+            icon={{ ios: 'doc.on.clipboard', android: 'content_paste' }}
             variant="secondary"
             accessibilityHint={t('editor.pasteHint')}
             onPress={paste}
@@ -161,6 +175,7 @@ export default function ScriptEditorScreen() {
           />
           <Button
             label={t('editor.importTxt')}
+            icon={{ ios: 'square.and.arrow.down', android: 'file_open' }}
             variant="secondary"
             onPress={importTxt}
             style={styles.action}
@@ -168,6 +183,7 @@ export default function ScriptEditorScreen() {
         </View>
         <Button
           label={t('scripts.record')}
+          icon={{ ios: 'video.fill', android: 'videocam' }}
           variant="record"
           onPress={() => router.push({ pathname: '/record', params: { scriptId: id } })}
         />
@@ -182,8 +198,7 @@ const styles = StyleSheet.create({
   body: {
     flex: 1,
     padding: spacing.md,
-    borderRadius: radius.md,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: radius.lg,
   },
   actions: { flexDirection: 'row', gap: spacing.sm },
   action: { flex: 1 },

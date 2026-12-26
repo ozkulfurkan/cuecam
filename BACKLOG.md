@@ -37,6 +37,7 @@ Claude bu dosyayı **yukarıdan aşağıya** işler. Sıra önemlidir; bir işin
   - Kabul: `src/theme` (karanlık varsayılan + açık), Button/Card/IconButton/Slider/Screen; ekranlarda sabit renk/boyut yok.
   - Furkan'dan: 2 palet önerisinden birini seçmesi.
   - Seçim: Palet A · Sinema (amber vurgu). Arayüz metinleri şimdilik İngilizce (TR çeviri PRM-20).
+  - Güncelleme (2026-12-26): vurgu bordo/gül oldu → PRM-40.
 - [x] **PRM-6** Çökme raporlama (Sentry) — CİHAZ, FURKAN
   - Kabul: Sentry yapılandırılmış, DSN ortam değişkeninden; dev modda "Test çökmesi" butonu; olay panelde görünüyor.
   - Furkan'dan: Sentry hesabı ve DSN.
@@ -245,6 +246,72 @@ Claude bu dosyayı **yukarıdan aşağıya** işler. Sıra önemlidir; bir işin
     4. Yazıya kısa dokun → "Duraklatıldı" (hızlanma olmamalı); tekrar kısa dokun → devam.
     5. Basılı tutarken kaydırıcıları ve kayıt düğmesini kullanmayı dene → onlar normal çalışmalı.
     6. Akış hızlanırken takılma/sarsıntı var mı bak (özellikle yüksek hızda).
+
+## Ek istekler · Tasarım ve kullanılabilirlik (Furkan, 2026-12-24)
+
+- [x] **PRM-36** Tekil tasarım dili ve ekran hataları — BULUT
+  - Kabul: tüm sekmelerde aynı başlık yerleşimi; boş/izin/hata durumları tek bileşenle; kamera üstündeki düğme ve bildirimler tek stil; bilinen ekran hataları giderildi.
+  - Durum — yeni ortak bileşenler (`src/components`): `ScreenHeader` (sekme başlıkları aynı yükseklik/boşluk), `EmptyState` (ikon + başlık + açıklama + düğmeler: Senaryolar, Kayıtlar, izin kapısı, editör), `Notice` (kamera üstü bant: bilgi/uyarı/hata tonları), `Section` + `ListItem` (Ayarlar grupları ve Hakkında bağlantıları), `IconButton` `overlay` türü (kamera/video üstünde yarı saydam koyu daire). Kullanılmayan `PlaceholderScreen` silindi.
+  - Düzeltilen hatalar:
+    - Hız/yazı boyutu ekranlar arasında senkron değildi: kayıtta değiştirince Ayarlar sekmesi eski değeri, Senaryolar listesi ve editör eski okuma süresini gösteriyordu. Artık ortak depo (`prompterSettingsStore`, `useSyncExternalStore`), testli.
+    - Türkçe arayüzde editördeki kırmızı kayıt düğmesi "Kaydet" yazıyordu ("save" gibi okunuyor) → "Kayda başla".
+    - Kayıtlar sekmesi yüklenirken boş beyaz ekran → yükleniyor göstergesi; yükleme hatasında "Tekrar dene" düğmesi.
+    - Geçersiz/silinmiş bir senaryo açılınca editör boş ekran gösteriyordu → "Bu senaryo artık yok" + Kapat.
+    - Kayıt ekranındaki kaydetme bildirimi diğer bantlardan farklı renkteydi (açık kart) → hepsi aynı `Notice` stili; hata durumları kırmızı.
+  - Ayarlar: gruplar küçük başlık + kart + dipnot düzeninde; yazı boyutu kaydırıcısının altında canlı önizleme; Hakkında bağlantıları ikonlu satırlar (dış bağlantılarda ↗).
+
+- [~] **PRM-37** Kayıt ekranında senaryo seçimi — CİHAZ
+  - Kabul: kayıt ekranında hangi senaryonun okunduğu görünüyor; kameradan çıkmadan başka senaryo seçilebiliyor.
+  - Durum: üst ortada (Kapat ile kamera değiştirme arasında) senaryo adı etiketi; dokununca senaryo listesi açılıyor (kelime sayısı + okuma süresi, seçili olan işaretli), seçince metin başa dönüp değişiyor ve "son kullanılan" olarak hatırlanıyor. Listenin altındaki "Yeni senaryo yaz" kayıt ekranını editörle değiştirir. Etiket kayıt/geri sayım sırasında gizli. Senaryo yokken etiket "Örnek senaryo". Senaryolar boşken listede "Örnek senaryoyla dene" düğmesi doğrudan kayıt ekranını açar. Testli (`__tests__/navigation.test.tsx`).
+  - Cihazda nasıl test edilir:
+    1. En az iki senaryo oluştur. Kayıt sekmesi → üst ortada son düzenlenen senaryonun adı görünmeli.
+    2. Etikete dokun → liste açılmalı (iPhone'da alttan kart, Android'de tam ekran); seçili olanın yanında ✓.
+    3. Diğer senaryoyu seç → liste kapanmalı, metin kutusunda yeni senaryo en baştan görünmeli.
+    4. Bir kayıt yapıp durdur, sonra senaryo değiştir → yeni metin baştan başlamalı (önceki kaydın sonunda kalmamalı).
+    5. Kayıt ekranını kapatıp Kayıt sekmesini yeniden aç → son seçilen senaryo gelmeli.
+    6. Telefon yataydayken etikete dokun → liste yatayda da açılmalı ve kapanınca kamera bozulmadan dönmeli.
+    7. Kayda bas → geri sayım ve kayıt sırasında etiket görünmemeli.
+    8. Tüm senaryoları sil → Senaryolar ekranında "Örnek senaryoyla dene" → kayıt ekranı, etikette "Örnek senaryo".
+
+- [~] **PRM-38** Kayıt silme — CİHAZ
+  - Kabul: Kayıtlar sekmesinden bir video onayla silinebiliyor.
+  - Durum: her satırda çöp kutusu düğmesi (ayrıca satıra uzun basma); onay penceresi → video galeriden silinir (yalnız albümden değil), liste anında güncellenir. iOS ayrıca kendi sistem onayını sorar; orada vazgeçilirse liste yeniden yüklenir ve video yerinde kalır. Boş Kayıtlar ekranında "Video çek" düğmesi.
+  - Cihazda nasıl test edilir:
+    1. İki kısa video çek → Kayıtlar sekmesi.
+    2. Bir satırdaki çöp kutusuna bas → "Bu kayıt silinsin mi?" → Sil. iPhone'da ikinci (sistem) onayı da ver → satır kaybolmalı; Galeri/Fotoğraflar'da "Prompter" albümünde de olmamalı (iPhone: "Son Silinenler"e gider).
+    3. iPhone: sistem onayında "Vazgeç" → video listede kalmalı.
+    4. Diğer satıra uzun bas → aynı onay penceresi çıkmalı.
+    5. ⚠️ Android: uygulamayı silip yeniden kurduktan sonra, eski kurulumun çektiği bir videoyu silmeyi dene. Android 11+ bu durumda ek izin isteyebilir veya silmeyi reddedebilir; olan davranışı (hata/onay/silindi) not et.
+    6. Hepsini sil → "Henüz kayıt yok" + "Video çek" düğmesi kayıt ekranını açmalı.
+
+- [~] **PRM-39** Bordo-beyaz logo — CİHAZ
+  - Kabul: göz alıcı, bordo zemin + beyaz glif; ikon, açılış ekranı, Android ikonları ve Play görselleri aynı kaynaktan.
+  - Durum: yeni glif (`assets/source/glyph.svg`): beyaz kamera lensi, ortasında "oynat" işareti oyuk olarak kesilmiş (bordo zemin içinden görünür), sağ üstte kayıt noktası, altında akan senaryo satırları. Zemin bordo degrade (`#A51D3A` → `#7A1028` → `#5A0A1C`). Tüm PNG'ler yeniden üretildi (`scripts/generate-icons.mjs`). Açılış ekranı ve Android adaptive ikon zemini bordo (`BRAND_BACKGROUND`, `app.config.ts`). Uygulama içi tema (koyu + amber vurgu) değişmedi.
+  - Cihazda nasıl test edilir (yeni build gerekir — ikon native):
+    1. Eski uygulamayı kaldır, yeni build'i kur.
+    2. Ana ekranda ikon: bordo zemin, beyaz lens ve oynat işareti, altında 3 beyaz çizgi; yuvarlak/kare launcher'larda kenarlar kırpılmamış.
+    3. Android 13+: "Temalı simgeler" açıkken ikon tek renk görünmeli ve oynat işareti lensin içinde boşluk olarak seçilmeli.
+    4. Soğuk başlatma: bordo zeminde beyaz logo, ardından uygulama; beyaz/siyah flaş olmamalı.
+    5. iPhone: ana ekranda ve Ayarlar → Bildirimler listesinde (küçük boy) logo okunaklı mı bak.
+
+- [~] **PRM-40** Modern arayüz, bordo/gül tema — CİHAZ, FURKAN
+  - Kabul: uygulama içi tasarım logoyla uyumlu ve güncel görünüyor; tüm ekranlar aynı dilde.
+  - Karar (Furkan, 2026-12-26): vurgu rengi bordo/gül (PRM-5'teki amber yerine).
+  - Durum — palet (`src/theme/palettes.ts`): koyu temada bordo tonlu siyah zemin `#0E0A0C`, kart `#1A1216`, vurgu `#D6335A` (beyaz yazı 4,7:1), yeni `accentSoft` (ikon kutucukları için hafif bordo zemin); açık temada vurgu `#A3183A`. Kayıt kırmızısı aynı. WCAG kontrast testleri geçiyor.
+  - Durum — ölçüler/tipografi (`tokens.ts`): büyük ve sıkı başlıklar (34 pt, kalın, dar harf aralığı), yeni `overline` bölüm başlığı, daha yuvarlak köşeler, 52 pt yüksekliğinde düğmeler, kalın kaydırıcı rayı + beyaz topuz.
+  - Durum — bileşenler: çerçevesiz kartlar (açık temada yumuşak gölge), ikonlu düğmeler, büyüteç ikonlu dolgulu arama alanı, `accent` türü yuvarlak ikon düğmesi, ikon kutucuklu ayar satırları, yeni boş durum ikonu.
+  - Durum — ekranlar: Senaryolar başlığında senaryo sayısı ve bordo "+" düğmesi; senaryo kartlarında kelime ve okuma süresi küçük etiketler, bordo kayıt düğmesi; Kayıtlar satırları kart; editörde ikonlu Yapıştır/İçe aktar/Kayda başla; tanıtımda kart içinde ✓ maddeler ve uzayan sayfa göstergesi; sekme çubuğu ve editör başlığı düz, çizgisiz. Tanıtım sitesi ve mağaza görsel betiği de yeni renklerde.
+  - ⚠️ Ekranlar bu ortamda görsel olarak açılamadı (web önizlemesi native modüller yüzünden çalışmıyor); görünüm telefonda kontrol edilmeli.
+  - Cihazda nasıl test edilir (yeni build veya dev build; native değişiklik yok, açılış ekranı rengi PRM-39 build'iyle gelir):
+    1. Senaryolar: başlık büyük ve kalın, altında "N senaryo"; sağda bordo yuvarlak "+"; arama alanında büyüteç; kartlarda kelime sayısı (gri) ve okuma süresi (bordo) etiketleri, sağda bordo kamera düğmesi.
+    2. Uzun bir başlık ve boş senaryo ile kart düzeni bozulmuyor mu bak; çok senaryoda kaydırma akıcı mı?
+    3. Editör: başlık çubuğu düz (alt çizgi yok), metin alanı çerçevesiz kart; Yapıştır / .txt içe aktar / Kayda başla düğmelerinde ikon.
+    4. Kayıtlar: satırlar kart, solda bordo zeminli oynat ikonu.
+    5. Ayarlar: bölüm başlıkları küçük büyük harf; kaydırıcıda beyaz topuz + bordo dolgu; kalite ve dil seçicilerinde seçili olan bordo; Hakkında satırlarında bordo ikon kutucukları.
+    6. Tanıtım (Ayarlar → Tanıtımı yeniden göster): bordo halkalı büyük ikon, maddeler kart içinde ✓ ile, sayfa göstergesinde aktif sayfa uzun çubuk.
+    7. Sekme çubuğu: seçili sekme bordo, çubuğun üstünde çizgi yok.
+    8. Telefonun yazı boyutunu en büyüğe al: başlık ve düğme yazıları taşmıyor/kesilmiyor mu?
+    9. Genel izlenim: beğenmediğin renk/boyut varsa yaz, tek yerden (`src/theme`) ayarlanır.
 
 ## Sprint 6 · Yayın
 

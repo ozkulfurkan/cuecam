@@ -1,10 +1,9 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
+import { EmptyState } from '@/components/EmptyState';
 import { useI18n } from '@/i18n/I18nProvider';
 import type { Translate } from '@/i18n/translate';
-import { spacing, textStyles, useTheme } from '@/theme';
 
 import { describePermissions, type PermissionStep, type RecordingPermission } from './permissions';
 import { useRecordingPermissions } from './useRecordingPermissions';
@@ -39,7 +38,6 @@ type Props = {
 
 /** Renders `children` only once camera and microphone are both granted. */
 export function CameraPermissionGate({ children }: Props) {
-  const { colors } = useTheme();
   const { t } = useI18n();
   const { step, missing, request, openSettings } = useRecordingPermissions();
 
@@ -48,29 +46,15 @@ export function CameraPermissionGate({ children }: Props) {
   const copy = copyFor(step, missing, t);
 
   return (
-    <View style={styles.container}>
-      <Text
-        accessibilityRole="header"
-        style={[textStyles.title, styles.center, { color: colors.text }]}
-      >
-        {copy.title}
-      </Text>
-      <Text style={[textStyles.body, styles.center, { color: colors.textMuted }]}>{copy.body}</Text>
-      {step === 'request' ? (
-        <Button label={t('permissions.allow')} onPress={request} style={styles.action} />
-      ) : null}
+    <EmptyState
+      icon={{ ios: 'video.badge.ellipsis', android: 'videocam' }}
+      title={copy.title}
+      body={copy.body}
+    >
+      {step === 'request' ? <Button label={t('permissions.allow')} onPress={request} /> : null}
       {step === 'open-settings' ? (
-        <Button label={t('common.openSettings')} onPress={openSettings} style={styles.action} />
+        <Button label={t('common.openSettings')} onPress={openSettings} />
       ) : null}
-    </View>
+    </EmptyState>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  center: { textAlign: 'center' },
-  action: { marginTop: spacing.md, alignSelf: 'stretch' },
-});
