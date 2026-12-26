@@ -283,6 +283,16 @@ Claude bu dosyayı **yukarıdan aşağıya** işler. Sıra önemlidir; bir işin
     5. ⚠️ Android: uygulamayı silip yeniden kurduktan sonra, eski kurulumun çektiği bir videoyu silmeyi dene. Android 11+ bu durumda ek izin isteyebilir veya silmeyi reddedebilir; olan davranışı (hata/onay/silindi) not et.
     6. Hepsini sil → "Henüz kayıt yok" + "Video çek" düğmesi kayıt ekranını açmalı.
 
+- [~] **PRM-39** Bordo-beyaz logo — CİHAZ
+  - Kabul: göz alıcı, bordo zemin + beyaz glif; ikon, açılış ekranı, Android ikonları ve Play görselleri aynı kaynaktan.
+  - Durum: yeni glif (`assets/source/glyph.svg`): beyaz kamera lensi, ortasında "oynat" işareti oyuk olarak kesilmiş (bordo zemin içinden görünür), sağ üstte kayıt noktası, altında akan senaryo satırları. Zemin bordo degrade (`#A51D3A` → `#7A1028` → `#5A0A1C`). Tüm PNG'ler yeniden üretildi (`scripts/generate-icons.mjs`). Açılış ekranı ve Android adaptive ikon zemini bordo (`BRAND_BACKGROUND`, `app.config.ts`). Uygulama içi tema (koyu + amber vurgu) değişmedi.
+  - Cihazda nasıl test edilir (yeni build gerekir — ikon native):
+    1. Eski uygulamayı kaldır, yeni build'i kur.
+    2. Ana ekranda ikon: bordo zemin, beyaz lens ve oynat işareti, altında 3 beyaz çizgi; yuvarlak/kare launcher'larda kenarlar kırpılmamış.
+    3. Android 13+: "Temalı simgeler" açıkken ikon tek renk görünmeli ve oynat işareti lensin içinde boşluk olarak seçilmeli.
+    4. Soğuk başlatma: bordo zeminde beyaz logo, ardından uygulama; beyaz/siyah flaş olmamalı.
+    5. iPhone: ana ekranda ve Ayarlar → Bildirimler listesinde (küçük boy) logo okunaklı mı bak.
+
 ## Sprint 6 · Yayın
 
 - [x] **PRM-28** İkon, açılış ekranı, uygulama adı — BULUT, FURKAN

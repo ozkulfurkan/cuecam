@@ -6,6 +6,9 @@ const EAS_PROJECT_ID = '94218dda-82ec-427f-8f8c-1017420af340';
 // Native config cannot import from src/theme (app.config.ts is evaluated by Node
 // without the app's module aliases), so this mirrors darkPalette.background there.
 const BACKGROUND = '#0B0B0F';
+// Brand burgundy behind the white logo: splash screen and Android adaptive icon
+// (mid tone of the icon gradient in scripts/generate-icons.mjs).
+const BRAND_BACKGROUND = '#7A1028';
 
 // Permission prompts. English is the base language; Turkish comes from `locales`.
 // Android shows system-provided permission dialogs, so these strings are iOS-only.
@@ -107,7 +110,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   android: {
     package: BUNDLE_ID,
     adaptiveIcon: {
-      backgroundColor: BACKGROUND,
+      backgroundColor: BRAND_BACKGROUND,
       foregroundImage: './assets/images/android-icon-foreground.png',
       backgroundImage: './assets/images/android-icon-background.png',
       monochromeImage: './assets/images/android-icon-monochrome.png',
@@ -144,7 +147,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     [
       'expo-splash-screen',
       {
-        backgroundColor: BACKGROUND,
+        backgroundColor: BRAND_BACKGROUND,
         image: './assets/images/splash-icon.png',
         imageWidth: 200,
       },
