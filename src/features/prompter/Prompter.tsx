@@ -7,7 +7,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { useI18n } from '@/i18n/I18nProvider';
-import { radius, spacing, useTheme } from '@/theme';
+import { overCameraTextShadow, radius, spacing, useTheme } from '@/theme';
 
 import type { PrompterBox } from './layout';
 import {
@@ -136,7 +136,6 @@ export function Prompter({
           left: box.left,
           width: box.width,
           height: box.height,
-          backgroundColor: colors.scrim,
         },
       ]}
     >
@@ -161,6 +160,7 @@ export function Prompter({
 export const HOLD_DELAY_MS = 300;
 
 const styles = StyleSheet.create({
+  // No background: the user must be able to see themselves behind the text.
   box: {
     position: 'absolute',
     overflow: 'hidden',
@@ -175,6 +175,7 @@ const styles = StyleSheet.create({
     right: spacing.md,
   },
   text: {
+    ...overCameraTextShadow,
     fontWeight: '600',
   },
 });

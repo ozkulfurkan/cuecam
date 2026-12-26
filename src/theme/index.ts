@@ -16,6 +16,7 @@ export {
   frameBorderWidth,
   iconSize,
   opacity,
+  overCameraTextShadow,
   radius,
   recordButtonSize,
   sliderSize,

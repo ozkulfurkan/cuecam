@@ -678,6 +678,11 @@ describe('text box layout', () => {
     expect(screen.queryByTestId('prompter-box-resize')).toBeNull();
   });
 
+  it('has no background, so the camera image stays visible behind the text', async () => {
+    await renderRecorder();
+    expect(boxStyle()).not.toHaveProperty('backgroundColor');
+  });
+
   it('uses the saved box for this camera side and can reset it', async () => {
     storage.set('prompter.box.top', JSON.stringify({ x: 0.1, y: 0.25, width: 0.5, height: 0.2 }));
     await renderRecorder();

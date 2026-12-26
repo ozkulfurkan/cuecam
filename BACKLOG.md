@@ -373,6 +373,7 @@ Claude bu dosyayı **yukarıdan aşağıya** işler. Sıra önemlidir; bir işin
   - Geri sayımdan sonra kayıt hemen başlar, metin 2 sn bekler (`SCROLL_DELAY_MS`).
   - Yazı boyutu aralığı 8–48 (önceden 24–64).
   - Varsayılan tema açık bordo-beyaz; kamera üstündeki paneller siyah yerine bordo.
+  - Metin kutusunun arka planı kaldırıldı (Furkan, build 5: "kendimi göremiyorum"); okunabilirlik harf gölgesiyle.
   - Doğrulama: birim testleri ve Android emülatörü (dikey, yatay-sol, sürükleme, kayıt). iPhone'da bakılacak:
     1. Telefonu iki yöne de yatır: metin, X, kamera, kayıt ve ayar düğmeleri çakışmamalı; hiçbiri Dynamic Island'ın altında kalmamalı.
     2. Ayar düğmesine bas → kaydırıcılar açılmalı, tekrar basınca kapanmalı.

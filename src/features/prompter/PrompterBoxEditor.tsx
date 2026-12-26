@@ -74,7 +74,7 @@ export function PrompterBoxEditor({ box, bounds, onChange, onCommit }: Props) {
               left: box.left,
               width: box.width,
               height: box.height,
-              // White: burgundy would disappear against the burgundy box.
+              // White, like the text: visible on most camera images.
               borderColor: colors.onScrim,
             },
           ]}

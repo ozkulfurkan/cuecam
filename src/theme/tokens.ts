@@ -63,6 +63,16 @@ export const cardShadow = {
   elevation: 2,
 } as const;
 
+/**
+ * Dark halo around text drawn straight on the camera image (no backing), so
+ * white letters stay readable over a bright picture.
+ */
+export const overCameraTextShadow = {
+  textShadowColor: 'rgba(0, 0, 0, 0.9)',
+  textShadowOffset: { width: 0, height: 1 },
+  textShadowRadius: 5,
+} as const satisfies TextStyle;
+
 /** Height of the main buttons (taller than the minimum touch target). */
 export const buttonHeight = 52;
 

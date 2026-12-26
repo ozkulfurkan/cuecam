@@ -18,7 +18,7 @@ export type Palette = {
   accentSoft: string;
   record: string;
   onRecord: string;
-  /** Translucent backing for text drawn over the live camera (prompter, controls). */
+  /** Translucent backing for text drawn over the live camera (controls, notices). */
   scrim: string;
   onScrim: string;
   /** Unfilled part of a slider drawn on the scrim. */
