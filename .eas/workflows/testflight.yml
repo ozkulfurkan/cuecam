@@ -1,0 +1,27 @@
+# Builds the iOS app and uploads it to TestFlight on every push to main.
+# Runs on Expo's servers through the GitHub link of the EAS project
+# (expo.dev → cuecam → Project settings → GitHub). Can also be started by hand:
+#   npx eas-cli workflow:run .eas/workflows/testflight.yml
+# Needs, once: iOS credentials on EAS and an App Store Connect API key for
+# submissions (docs/RELEASE.md, step 7).
+name: TestFlight
+
+on:
+  push:
+    branches: ['main']
+
+jobs:
+  build_ios:
+    name: Build iOS (production)
+    type: build
+    params:
+      platform: ios
+      profile: production
+
+  submit_ios:
+    name: Upload to TestFlight
+    needs: [build_ios]
+    type: submit
+    params:
+      build_id: ${{ needs.build_ios.outputs.build_id }}
+      profile: production
