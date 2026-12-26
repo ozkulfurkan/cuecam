@@ -3,6 +3,7 @@ import {
   durationSeconds,
   formatRecordingDate,
   sortRecordings,
+  withoutRecording,
   type Recording,
 } from './recordings';
 
@@ -19,6 +20,12 @@ it('sorts newest first, undated last', () => {
     'a',
     'b',
   ]);
+});
+
+it('drops a deleted recording and keeps the order of the rest', () => {
+  const list = [rec('c', 300), rec('a', 100), rec('b', 0)];
+  expect(withoutRecording(list, 'a').map((r) => r.id)).toEqual(['c', 'b']);
+  expect(withoutRecording(list, 'missing')).toEqual(list);
 });
 
 describe('media library values (milliseconds on both platforms)', () => {

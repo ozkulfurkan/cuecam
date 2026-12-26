@@ -77,9 +77,11 @@ export function Prompter({
     viewportHeight.set(box.height);
   }, [viewportHeight, box.height]);
 
+  // Back to the top for each new take, and when another script is chosen
+  // (the recorder only allows that between takes).
   useEffect(() => {
     offset.set(0);
-  }, [offset, restartKey]);
+  }, [offset, restartKey, text]);
 
   const jumpId = jump?.id;
   const jumpPx = (jump?.lines ?? 0) * lineHeightFor(fontSize);

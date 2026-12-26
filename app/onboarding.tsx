@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
+import { Card } from '@/components/Card';
 import { Screen } from '@/components/Screen';
 import { useRecordingPermissions } from '@/features/camera/useRecordingPermissions';
 import {
@@ -45,7 +46,7 @@ export default function OnboardingScreen() {
       </View>
 
       <ScrollView contentContainerStyle={styles.content}>
-        <View style={[styles.hero, { backgroundColor: colors.surfaceRaised }]}>
+        <View style={[styles.hero, { backgroundColor: colors.accentSoft }]}>
           <SymbolView name={page.icon} tintColor={colors.accent} size={iconSize.xl} />
         </View>
         <Text
@@ -57,16 +58,20 @@ export default function OnboardingScreen() {
         <Text style={[textStyles.body, styles.center, { color: colors.textMuted }]}>
           {t(page.bodyKey)}
         </Text>
-        <View style={styles.points}>
+        <Card style={styles.points}>
           {page.pointKeys.map((key) => (
             <View key={key} style={styles.point}>
-              <View style={[styles.bullet, { backgroundColor: colors.accent }]} />
+              <SymbolView
+                name={{ ios: 'checkmark.circle.fill', android: 'check_circle' }}
+                tintColor={colors.accent}
+                size={iconSize.sm}
+              />
               <Text style={[textStyles.body, styles.pointText, { color: colors.text }]}>
                 {t(key)}
               </Text>
             </View>
           ))}
-        </View>
+        </Card>
       </ScrollView>
 
       <View style={styles.footer}>
@@ -81,7 +86,12 @@ export default function OnboardingScreen() {
           {ONBOARDING_PAGES.map((item, i) => (
             <View
               key={item.id}
-              style={[styles.dot, { backgroundColor: i === index ? colors.accent : colors.border }]}
+              style={[
+                styles.dot,
+                // The current page is a longer pill, the others small dots.
+                i === index ? styles.dotActive : null,
+                { backgroundColor: i === index ? colors.accent : colors.surfaceRaised },
+              ]}
             />
           ))}
         </View>
@@ -122,19 +132,13 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
   },
   hero: {
-    padding: spacing.lg,
+    padding: spacing.xl,
     borderRadius: radius.pill,
     marginBottom: spacing.sm,
   },
   center: { textAlign: 'center' },
-  points: { alignSelf: 'stretch', gap: spacing.sm, marginTop: spacing.sm },
-  point: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
-  bullet: {
-    width: dotSize,
-    height: dotSize,
-    borderRadius: radius.pill,
-    marginTop: spacing.sm,
-  },
+  points: { alignSelf: 'stretch', gap: spacing.md, marginTop: spacing.sm },
+  point: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   pointText: { flex: 1 },
   footer: { gap: spacing.sm, padding: spacing.lg },
   dots: {
@@ -144,4 +148,5 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   dot: { width: dotSize, height: dotSize, borderRadius: radius.pill },
+  dotActive: { width: dotSize * 3 },
 });

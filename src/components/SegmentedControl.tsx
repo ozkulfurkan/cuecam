@@ -24,7 +24,7 @@ export function SegmentedControl<T extends string>({
     <View
       accessibilityRole="radiogroup"
       accessibilityLabel={accessibilityLabel}
-      style={[styles.group, { backgroundColor: colors.surface, borderColor: colors.border }]}
+      style={[styles.group, { backgroundColor: colors.surfaceRaised }]}
     >
       {options.map((option) => {
         const selected = option.value === value;
@@ -60,7 +60,6 @@ const styles = StyleSheet.create({
     padding: spacing.xs,
     gap: spacing.xs,
     borderRadius: radius.md,
-    borderWidth: StyleSheet.hairlineWidth,
   },
   option: {
     flex: 1,

@@ -1,16 +1,18 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { FlatList, StyleSheet, Text } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { IconButton } from '@/components/IconButton';
+import { EmptyState } from '@/components/EmptyState';
 import { Screen } from '@/components/Screen';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { TextField } from '@/components/TextField';
 import { ScriptRow } from '@/features/scripts/ScriptRow';
 import { searchScripts } from '@/features/scripts/scripts';
 import { scriptStore, useScripts } from '@/features/scripts/scriptStore';
+import { usePrompterSettings } from '@/features/prompter/usePrompterSettings';
 import { useI18n } from '@/i18n/I18nProvider';
-import { loadPrompterSettings } from '@/storage/prompterSettings';
 import { spacing, textStyles, useTheme } from '@/theme';
 
 export default function ScriptsScreen() {
@@ -21,7 +23,7 @@ export default function ScriptsScreen() {
   const [query, setQuery] = useState('');
   const visible = searchScripts(scripts, query);
   // Estimates use the speed the prompter will start at.
-  const { speed } = loadPrompterSettings();
+  const { speed } = usePrompterSettings();
 
   const openEditor = (id: string) => router.push({ pathname: '/script/[id]', params: { id } });
   const createAndOpen = () => openEditor(scriptStore.create().id);
@@ -29,27 +31,37 @@ export default function ScriptsScreen() {
 
   return (
     <Screen padded={false}>
-      <View style={styles.header}>
-        <Text accessibilityRole="header" style={[textStyles.title, { color: colors.text }]}>
-          {t('scripts.title')}
-        </Text>
-        <IconButton
-          icon={{ ios: 'plus', android: 'add' }}
-          accessibilityLabel={t('scripts.new')}
-          onPress={createAndOpen}
-        />
-      </View>
+      <ScreenHeader
+        title={t('scripts.title')}
+        subtitle={scripts.length > 0 ? t('scripts.count', { count: scripts.length }) : undefined}
+        action={
+          <IconButton
+            icon={{ ios: 'plus', android: 'add' }}
+            accessibilityLabel={t('scripts.new')}
+            variant="accent"
+            onPress={createAndOpen}
+          />
+        }
+      />
 
       {scripts.length === 0 ? (
-        <View style={styles.empty}>
-          <Text style={[textStyles.subtitle, { color: colors.text }]}>
-            {t('scripts.emptyTitle')}
-          </Text>
-          <Text style={[textStyles.body, styles.center, { color: colors.textMuted }]}>
-            {t('scripts.emptyBody')}
-          </Text>
-          <Button label={t('scripts.new')} onPress={createAndOpen} style={styles.emptyAction} />
-        </View>
+        <EmptyState
+          icon={{ ios: 'doc.text', android: 'description' }}
+          title={t('scripts.emptyTitle')}
+          body={t('scripts.emptyBody')}
+        >
+          <Button
+            label={t('scripts.new')}
+            icon={{ ios: 'plus', android: 'add' }}
+            onPress={createAndOpen}
+          />
+          {/* Lets a first-time user try the prompter with the sample text. */}
+          <Button
+            label={t('scripts.tryRecorder')}
+            variant="secondary"
+            onPress={() => router.push('/record')}
+          />
+        </EmptyState>
       ) : (
         <FlatList
           data={visible}
@@ -61,6 +73,8 @@ export default function ScriptsScreen() {
               value={query}
               onChangeText={setQuery}
               placeholder={t('scripts.search')}
+              icon={{ ios: 'magnifyingglass', android: 'search' }}
+              style={styles.search}
               accessibilityLabel={t('scripts.search')}
               autoCorrect={false}
               clearButtonMode="while-editing"
@@ -87,25 +101,11 @@ export default function ScriptsScreen() {
 }
 
 const styles = StyleSheet.create({
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
-  },
   list: {
     gap: spacing.sm,
     paddingHorizontal: spacing.lg,
     paddingBottom: spacing.xl,
   },
-  empty: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.sm,
-    padding: spacing.lg,
-  },
-  emptyAction: { marginTop: spacing.md, alignSelf: 'stretch' },
   center: { textAlign: 'center' },
+  search: { marginBottom: spacing.xs },
 });

@@ -7,8 +7,12 @@ import { darkPalette, lightPalette, ThemeProvider, useTheme } from '@/theme';
 
 import { Button } from './Button';
 import { Card } from './Card';
+import { EmptyState } from './EmptyState';
 import { IconButton } from './IconButton';
+import { ListItem } from './ListItem';
+import { Notice, noticeColors } from './Notice';
 import { Screen } from './Screen';
+import { Section } from './Section';
 import { Slider } from './Slider';
 
 // SafeAreaProvider renders nothing until it has measured; give it fixed metrics.
@@ -122,5 +126,42 @@ describe('ThemeProvider', () => {
       </ThemeProvider>,
     );
     expect(screen.getByText(`light ${lightPalette.background}`)).toBeTruthy();
+  });
+});
+
+describe('Notice', () => {
+  it('uses the scrim for info, accent for warnings and record red for errors', () => {
+    expect(noticeColors('info', darkPalette)).toEqual({
+      color: darkPalette.onScrim,
+      backgroundColor: darkPalette.scrim,
+    });
+    expect(noticeColors('warning', darkPalette).backgroundColor).toBe(darkPalette.accent);
+    expect(noticeColors('error', darkPalette).backgroundColor).toBe(darkPalette.record);
+  });
+
+  it('renders its message', async () => {
+    await render(<Notice message="Saved" />);
+    expect(screen.getByText('Saved')).toBeTruthy();
+  });
+});
+
+describe('EmptyState, ListItem and Section', () => {
+  it('render text and actions', async () => {
+    const onPress = jest.fn();
+    await render(
+      <>
+        <EmptyState title="Nothing here" body="Add something">
+          <Button label="Add" onPress={onPress} />
+        </EmptyState>
+        <Section title="About" footer="Version 1">
+          <ListItem label="Privacy policy" trailing="external" onPress={onPress} />
+        </Section>
+      </>,
+    );
+    expect(screen.getByRole('header', { name: 'Nothing here' })).toBeTruthy();
+    expect(screen.getByText('Version 1')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Add' }));
+    await fireEvent.press(screen.getByRole('link', { name: 'Privacy policy' }));
+    expect(onPress).toHaveBeenCalledTimes(2);
   });
 });

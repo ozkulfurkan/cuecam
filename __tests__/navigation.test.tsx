@@ -1,9 +1,12 @@
 import { act, fireEvent, renderRouter, screen, testRouter } from 'expo-router/testing-library';
 
 import { onboardingStore } from '@/features/onboarding/onboardingStore';
+import { prompterSettingsStore } from '@/features/prompter/usePrompterSettings';
 import { scriptStore } from '@/features/scripts/scriptStore';
 import { saveOnboardingCompleted } from '@/storage/onboarding';
 import { storage } from '@/storage/storage';
+import * as mediaLibraryModule from 'expo-media-library';
+import { Alert } from 'react-native';
 import * as visionCameraModule from 'react-native-vision-camera';
 
 // Native-backed modules used by the routes. (Reanimated: expo-router's testing
@@ -26,9 +29,16 @@ const { requestCalls, setMockPermissions } = visionCameraModule as unknown as {
   requestCalls: string[];
 };
 
+const { mockGallery } = mediaLibraryModule as unknown as {
+  mockGallery: { albums: Map<string, string[]>; deleted: string[] };
+};
+
 beforeEach(() => {
+  mockGallery.albums.clear();
+  mockGallery.deleted.length = 0;
   storage.clearAll();
   scriptStore.resetForTests();
+  prompterSettingsStore.resetForTests();
   onboardingStore.resetForTests();
   // Most tests start in the app itself; the intro has its own tests below.
   saveOnboardingCompleted(true);
@@ -105,7 +115,79 @@ describe('navigation', () => {
   });
 });
 
+describe('recorder script picker', () => {
+  beforeEach(() => {
+    setMockPermissions({ camera: 'authorized', microphone: 'authorized' });
+  });
+
+  it('shows the script being read and switches to another one', async () => {
+    const older = scriptStore.create({ title: 'Older', body: 'Old text' });
+    scriptStore.create({ title: 'Pitch', body: 'Hello investors' });
+    await renderRouter('./app');
+
+    await fireEvent.press(screen.getByLabelText(/^Record, tab/));
+    // The most recently edited script is used when none was chosen.
+    await fireEvent.press(screen.getByRole('button', { name: /^Script: Pitch\./ }));
+    expect(screen.getByRole('radio', { name: /Pitch/ }).props.accessibilityState).toMatchObject({
+      selected: true,
+    });
+
+    await fireEvent.press(screen.getByRole('radio', { name: /Older/ }));
+    expect(screen.getByRole('button', { name: /^Script: Older\./ })).toBeTruthy();
+    expect(screen.getByText('Old text')).toBeTruthy();
+    // Remembered for the next time the Record tab is opened.
+    expect(storage.getString('scripts.lastUsedId')).toBe(older.id);
+  });
+
+  it('names the sample when there are no scripts', async () => {
+    await renderRouter('./app');
+    await fireEvent.press(screen.getByRole('button', { name: 'Try with a sample script' }));
+    expect(screen).toHavePathname('/record');
+    expect(screen.getByRole('button', { name: /^Script: Sample script\./ })).toBeTruthy();
+  });
+});
+
+describe('recordings', () => {
+  it('offers to record when the album is empty', async () => {
+    await renderRouter('./app');
+    await fireEvent.press(screen.getByLabelText(/^Recordings, tab/));
+
+    expect(await screen.findByText('No recordings yet')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Record a video' }));
+    expect(screen).toHavePathname('/record');
+  });
+
+  it('deletes a recording after confirming', async () => {
+    mockGallery.albums.set('Prompter', ['file:///take-1.mp4']);
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation((_title, _body, buttons) => {
+      buttons?.find((button) => button.style === 'destructive')?.onPress?.();
+    });
+    await renderRouter('./app');
+    await fireEvent.press(screen.getByLabelText(/^Recordings, tab/));
+
+    await fireEvent.press(await screen.findByRole('button', { name: /^Delete recording from/ }));
+
+    expect(alert).toHaveBeenCalledWith(
+      'Delete this recording?',
+      expect.any(String),
+      expect.any(Array),
+    );
+    expect(mockGallery.deleted).toEqual(['file:///take-1.mp4']);
+    expect(await screen.findByText('No recordings yet')).toBeTruthy();
+    alert.mockRestore();
+  });
+});
+
 describe('settings', () => {
+  it('shows a speed changed in the recorder without reopening Settings', async () => {
+    await renderRouter('./app');
+    await fireEvent.press(screen.getByLabelText(/^Settings, tab/));
+    expect(screen.getByText('Speed 4')).toBeTruthy();
+
+    await act(() => prompterSettingsStore.setSpeed(9));
+    expect(screen.getByText('Speed 9')).toBeTruthy();
+  });
+
   it('switches the app to Turkish and remembers it', async () => {
     const first = await renderRouter('./app');
     await fireEvent.press(screen.getByLabelText(/^Settings, tab/));
