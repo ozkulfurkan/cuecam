@@ -11,9 +11,10 @@ type Props = {
   onPress: () => void;
   /**
    * filled: on app surfaces · plain: no background (headers, rows) ·
-   * overlay: translucent dark circle for buttons drawn over the camera or video.
+   * overlay: translucent dark circle for buttons drawn over the camera or video ·
+   * accent: brand-colored circle for the main action of a row or screen.
    */
-  variant?: 'filled' | 'plain' | 'overlay';
+  variant?: 'filled' | 'plain' | 'overlay' | 'accent';
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
 };
@@ -39,6 +40,7 @@ export function IconButton({
         styles.base,
         variant === 'filled' && { backgroundColor: colors.surfaceRaised },
         variant === 'overlay' && { backgroundColor: colors.scrim },
+        variant === 'accent' && { backgroundColor: colors.accent },
         pressed && styles.pressed,
         disabled && styles.disabled,
         style,
@@ -46,7 +48,13 @@ export function IconButton({
     >
       <SymbolView
         name={icon}
-        tintColor={variant === 'overlay' ? colors.onScrim : colors.text}
+        tintColor={
+          variant === 'overlay'
+            ? colors.onScrim
+            : variant === 'accent'
+              ? colors.onAccent
+              : colors.text
+        }
         size={iconSize.md}
       />
     </Pressable>

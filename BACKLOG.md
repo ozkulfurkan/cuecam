@@ -37,6 +37,7 @@ Claude bu dosyayı **yukarıdan aşağıya** işler. Sıra önemlidir; bir işin
   - Kabul: `src/theme` (karanlık varsayılan + açık), Button/Card/IconButton/Slider/Screen; ekranlarda sabit renk/boyut yok.
   - Furkan'dan: 2 palet önerisinden birini seçmesi.
   - Seçim: Palet A · Sinema (amber vurgu). Arayüz metinleri şimdilik İngilizce (TR çeviri PRM-20).
+  - Güncelleme (2026-12-26): vurgu bordo/gül oldu → PRM-40.
 - [x] **PRM-6** Çökme raporlama (Sentry) — CİHAZ, FURKAN
   - Kabul: Sentry yapılandırılmış, DSN ortam değişkeninden; dev modda "Test çökmesi" butonu; olay panelde görünüyor.
   - Furkan'dan: Sentry hesabı ve DSN.
@@ -292,6 +293,25 @@ Claude bu dosyayı **yukarıdan aşağıya** işler. Sıra önemlidir; bir işin
     3. Android 13+: "Temalı simgeler" açıkken ikon tek renk görünmeli ve oynat işareti lensin içinde boşluk olarak seçilmeli.
     4. Soğuk başlatma: bordo zeminde beyaz logo, ardından uygulama; beyaz/siyah flaş olmamalı.
     5. iPhone: ana ekranda ve Ayarlar → Bildirimler listesinde (küçük boy) logo okunaklı mı bak.
+
+- [~] **PRM-40** Modern arayüz, bordo/gül tema — CİHAZ, FURKAN
+  - Kabul: uygulama içi tasarım logoyla uyumlu ve güncel görünüyor; tüm ekranlar aynı dilde.
+  - Karar (Furkan, 2026-12-26): vurgu rengi bordo/gül (PRM-5'teki amber yerine).
+  - Durum — palet (`src/theme/palettes.ts`): koyu temada bordo tonlu siyah zemin `#0E0A0C`, kart `#1A1216`, vurgu `#D6335A` (beyaz yazı 4,7:1), yeni `accentSoft` (ikon kutucukları için hafif bordo zemin); açık temada vurgu `#A3183A`. Kayıt kırmızısı aynı. WCAG kontrast testleri geçiyor.
+  - Durum — ölçüler/tipografi (`tokens.ts`): büyük ve sıkı başlıklar (34 pt, kalın, dar harf aralığı), yeni `overline` bölüm başlığı, daha yuvarlak köşeler, 52 pt yüksekliğinde düğmeler, kalın kaydırıcı rayı + beyaz topuz.
+  - Durum — bileşenler: çerçevesiz kartlar (açık temada yumuşak gölge), ikonlu düğmeler, büyüteç ikonlu dolgulu arama alanı, `accent` türü yuvarlak ikon düğmesi, ikon kutucuklu ayar satırları, yeni boş durum ikonu.
+  - Durum — ekranlar: Senaryolar başlığında senaryo sayısı ve bordo "+" düğmesi; senaryo kartlarında kelime ve okuma süresi küçük etiketler, bordo kayıt düğmesi; Kayıtlar satırları kart; editörde ikonlu Yapıştır/İçe aktar/Kayda başla; tanıtımda kart içinde ✓ maddeler ve uzayan sayfa göstergesi; sekme çubuğu ve editör başlığı düz, çizgisiz. Tanıtım sitesi ve mağaza görsel betiği de yeni renklerde.
+  - ⚠️ Ekranlar bu ortamda görsel olarak açılamadı (web önizlemesi native modüller yüzünden çalışmıyor); görünüm telefonda kontrol edilmeli.
+  - Cihazda nasıl test edilir (yeni build veya dev build; native değişiklik yok, açılış ekranı rengi PRM-39 build'iyle gelir):
+    1. Senaryolar: başlık büyük ve kalın, altında "N senaryo"; sağda bordo yuvarlak "+"; arama alanında büyüteç; kartlarda kelime sayısı (gri) ve okuma süresi (bordo) etiketleri, sağda bordo kamera düğmesi.
+    2. Uzun bir başlık ve boş senaryo ile kart düzeni bozulmuyor mu bak; çok senaryoda kaydırma akıcı mı?
+    3. Editör: başlık çubuğu düz (alt çizgi yok), metin alanı çerçevesiz kart; Yapıştır / .txt içe aktar / Kayda başla düğmelerinde ikon.
+    4. Kayıtlar: satırlar kart, solda bordo zeminli oynat ikonu.
+    5. Ayarlar: bölüm başlıkları küçük büyük harf; kaydırıcıda beyaz topuz + bordo dolgu; kalite ve dil seçicilerinde seçili olan bordo; Hakkında satırlarında bordo ikon kutucukları.
+    6. Tanıtım (Ayarlar → Tanıtımı yeniden göster): bordo halkalı büyük ikon, maddeler kart içinde ✓ ile, sayfa göstergesinde aktif sayfa uzun çubuk.
+    7. Sekme çubuğu: seçili sekme bordo, çubuğun üstünde çizgi yok.
+    8. Telefonun yazı boyutunu en büyüğe al: başlık ve düğme yazıları taşmıyor/kesilmiyor mu?
+    9. Genel izlenim: beğenmediğin renk/boyut varsa yaz, tek yerden (`src/theme`) ayarlanır.
 
 ## Sprint 6 · Yayın
 

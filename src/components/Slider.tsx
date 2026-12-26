@@ -98,13 +98,14 @@ export function Slider({
         onLayout={onLayout}
         style={[styles.container, disabled && styles.disabled]}
       >
-        <View style={[styles.track, { backgroundColor: colors.border }]}>
+        <View style={[styles.track, { backgroundColor: colors.surfaceRaised }]}>
           <Animated.View style={[styles.fill, { backgroundColor: colors.accent }, fillStyle]} />
         </View>
         <Animated.View
           style={[
             styles.thumb,
-            { backgroundColor: colors.accent, borderColor: colors.background },
+            // White knob with an accent rim, like the system sliders.
+            { backgroundColor: colors.onAccent, borderColor: colors.accent },
             thumbStyle,
           ]}
         />

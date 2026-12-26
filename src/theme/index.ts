@@ -9,6 +9,8 @@ export {
 } from './scheme';
 export { ThemeProvider, useTheme, type Theme } from './ThemeProvider';
 export {
+  buttonHeight,
+  cardShadow,
   dotSize,
   fontSize,
   frameBorderWidth,

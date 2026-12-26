@@ -21,7 +21,13 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarActiveTintColor: colors.accent,
         tabBarInactiveTintColor: colors.textMuted,
-        tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border },
+        // Flat bar that blends into the screens: no top rule, no Android shadow.
+        tabBarStyle: {
+          backgroundColor: colors.background,
+          borderTopWidth: 0,
+          elevation: 0,
+        },
+        tabBarLabelStyle: { fontWeight: '600' },
       }}
     >
       <Tabs.Screen

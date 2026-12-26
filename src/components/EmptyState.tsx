@@ -20,8 +20,8 @@ export function EmptyState({ icon, title, body, children }: Props) {
   return (
     <View style={styles.container}>
       {icon ? (
-        <View style={[styles.icon, { backgroundColor: colors.surfaceRaised }]}>
-          <SymbolView name={icon} tintColor={colors.accent} size={iconSize.lg} />
+        <View style={[styles.icon, { backgroundColor: colors.accentSoft }]}>
+          <SymbolView name={icon} tintColor={colors.accent} size={iconSize.xl} />
         </View>
       ) : null}
       {title ? (
@@ -49,9 +49,9 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
   },
   icon: {
-    padding: spacing.md,
+    padding: spacing.lg,
     borderRadius: radius.pill,
-    marginBottom: spacing.sm,
+    marginBottom: spacing.md,
   },
   center: { textAlign: 'center' },
   actions: { alignSelf: 'stretch', gap: spacing.sm, marginTop: spacing.md },

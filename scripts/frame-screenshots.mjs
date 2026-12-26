@@ -23,9 +23,9 @@ const TARGETS = [
 ];
 
 // Mirrors darkPalette (src/theme/palettes.ts).
-const BACKGROUND = 'radial-gradient(circle at 50% 0%, #2A2116, #0B0B0F 65%)';
-const TEXT = '#F5F5F7';
-const ACCENT = '#F5A524';
+const BACKGROUND = 'radial-gradient(circle at 50% 0%, #5A0A1C, #0E0A0C 65%)';
+const TEXT = '#F8F3F5';
+const ACCENT = '#D6335A';
 
 const escapeHtml = (text) =>
   text.replace(

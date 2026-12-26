@@ -86,6 +86,7 @@ export const tr: Record<StringKey, string> = {
   'scripts.noResults': '"{query}" ile eşleşen senaryo yok',
   'scripts.readingTime': 'Hız {speed} ile ~{time}',
   'scripts.words': '{count} kelime',
+  'scripts.count': '{count} senaryo',
   'scripts.record': 'Kayda başla',
   'scripts.recordThis': '"{title}" ile kayıt yap',
   'scripts.tryRecorder': 'Örnek senaryoyla dene',

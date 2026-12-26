@@ -33,10 +33,12 @@ export default function ScriptsScreen() {
     <Screen padded={false}>
       <ScreenHeader
         title={t('scripts.title')}
+        subtitle={scripts.length > 0 ? t('scripts.count', { count: scripts.length }) : undefined}
         action={
           <IconButton
             icon={{ ios: 'plus', android: 'add' }}
             accessibilityLabel={t('scripts.new')}
+            variant="accent"
             onPress={createAndOpen}
           />
         }
@@ -48,7 +50,11 @@ export default function ScriptsScreen() {
           title={t('scripts.emptyTitle')}
           body={t('scripts.emptyBody')}
         >
-          <Button label={t('scripts.new')} onPress={createAndOpen} />
+          <Button
+            label={t('scripts.new')}
+            icon={{ ios: 'plus', android: 'add' }}
+            onPress={createAndOpen}
+          />
           {/* Lets a first-time user try the prompter with the sample text. */}
           <Button
             label={t('scripts.tryRecorder')}
@@ -67,6 +73,8 @@ export default function ScriptsScreen() {
               value={query}
               onChangeText={setQuery}
               placeholder={t('scripts.search')}
+              icon={{ ios: 'magnifyingglass', android: 'search' }}
+              style={styles.search}
               accessibilityLabel={t('scripts.search')}
               autoCorrect={false}
               clearButtonMode="while-editing"
@@ -99,4 +107,5 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.xl,
   },
   center: { textAlign: 'center' },
+  search: { marginBottom: spacing.xs },
 });

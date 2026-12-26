@@ -83,6 +83,7 @@ export const en = {
   'scripts.noResults': 'No scripts match "{query}"',
   'scripts.readingTime': '~{time} at speed {speed}',
   'scripts.words': '{count} words',
+  'scripts.count': '{count} scripts',
   'scripts.record': 'Record',
   'scripts.recordThis': 'Record "{title}"',
   'scripts.tryRecorder': 'Try with a sample script',

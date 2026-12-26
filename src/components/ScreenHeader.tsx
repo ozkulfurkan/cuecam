@@ -5,6 +5,8 @@ import { spacing, textStyles, touchTarget, useTheme } from '@/theme';
 
 type Props = {
   title: string;
+  /** Small line under the title, e.g. "3 scripts". */
+  subtitle?: string;
   /** Optional trailing control, e.g. an IconButton. */
   action?: ReactNode;
 };
@@ -13,18 +15,23 @@ type Props = {
  * Large title row shared by every tab screen, so titles sit at the same height
  * and inset everywhere (with or without an action on the right).
  */
-export function ScreenHeader({ title, action }: Props) {
+export function ScreenHeader({ title, subtitle, action }: Props) {
   const { colors } = useTheme();
 
   return (
     <View style={styles.header}>
-      <Text
-        accessibilityRole="header"
-        numberOfLines={1}
-        style={[textStyles.title, styles.title, { color: colors.text }]}
-      >
-        {title}
-      </Text>
+      <View style={styles.titles}>
+        <Text
+          accessibilityRole="header"
+          numberOfLines={1}
+          style={[textStyles.title, { color: colors.text }]}
+        >
+          {title}
+        </Text>
+        {subtitle ? (
+          <Text style={[textStyles.caption, { color: colors.textMuted }]}>{subtitle}</Text>
+        ) : null}
+      </View>
       {action}
     </View>
   );
@@ -38,7 +45,8 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     minHeight: touchTarget + spacing.md,
     paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.sm,
   },
-  title: { flex: 1 },
+  titles: { flex: 1 },
 });

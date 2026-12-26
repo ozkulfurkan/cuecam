@@ -147,7 +147,7 @@ export default function ScriptEditorScreen() {
           style={[
             textStyles.body,
             styles.body,
-            { color: colors.text, backgroundColor: colors.surface, borderColor: colors.border },
+            { color: colors.text, backgroundColor: colors.surface },
           ]}
         />
         <Text style={[textStyles.caption, { color: colors.textMuted }]}>
@@ -167,6 +167,7 @@ export default function ScriptEditorScreen() {
         <View style={styles.actions}>
           <Button
             label={t('editor.paste')}
+            icon={{ ios: 'doc.on.clipboard', android: 'content_paste' }}
             variant="secondary"
             accessibilityHint={t('editor.pasteHint')}
             onPress={paste}
@@ -174,6 +175,7 @@ export default function ScriptEditorScreen() {
           />
           <Button
             label={t('editor.importTxt')}
+            icon={{ ios: 'square.and.arrow.down', android: 'file_open' }}
             variant="secondary"
             onPress={importTxt}
             style={styles.action}
@@ -181,6 +183,7 @@ export default function ScriptEditorScreen() {
         </View>
         <Button
           label={t('scripts.record')}
+          icon={{ ios: 'video.fill', android: 'videocam' }}
           variant="record"
           onPress={() => router.push({ pathname: '/record', params: { scriptId: id } })}
         />
@@ -195,8 +198,7 @@ const styles = StyleSheet.create({
   body: {
     flex: 1,
     padding: spacing.md,
-    borderRadius: radius.md,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: radius.lg,
   },
   actions: { flexDirection: 'row', gap: spacing.sm },
   action: { flex: 1 },

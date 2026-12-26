@@ -20,7 +20,7 @@ export function Section({ title, footer, children }: Props) {
     <View style={styles.section}>
       <Text
         accessibilityRole="header"
-        style={[textStyles.caption, styles.title, { color: colors.textMuted }]}
+        style={[textStyles.overline, styles.title, { color: colors.textMuted }]}
       >
         {title.toLocaleUpperCase()}
       </Text>
@@ -36,6 +36,6 @@ export function Section({ title, footer, children }: Props) {
 
 const styles = StyleSheet.create({
   section: { gap: spacing.sm },
-  title: { fontWeight: '600', paddingHorizontal: spacing.md },
+  title: { paddingHorizontal: spacing.md },
   footer: { paddingHorizontal: spacing.md },
 });

@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 
 import { Button } from '@/components/Button';
+import { Card } from '@/components/Card';
 import { EmptyState } from '@/components/EmptyState';
 import { IconButton } from '@/components/IconButton';
 import { Screen } from '@/components/Screen';
@@ -88,12 +89,7 @@ export default function RecordingsScreen() {
           renderItem={({ item }) => {
             const date = formatRecordingDate(item.createdAt, language);
             return (
-              <View
-                style={[
-                  styles.row,
-                  { backgroundColor: colors.surface, borderColor: colors.border },
-                ]}
-              >
+              <Card style={styles.row}>
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={t('recordings.play', { date })}
@@ -102,7 +98,7 @@ export default function RecordingsScreen() {
                   onLongPress={() => confirmDelete(item, date)}
                   style={({ pressed }) => [styles.rowBody, pressed && styles.pressed]}
                 >
-                  <View style={[styles.thumb, { backgroundColor: colors.surfaceRaised }]}>
+                  <View style={[styles.thumb, { backgroundColor: colors.accentSoft }]}>
                     <SymbolView
                       name={{ ios: 'play.fill', android: 'play_arrow' }}
                       tintColor={colors.accent}
@@ -128,7 +124,7 @@ export default function RecordingsScreen() {
                   variant="plain"
                   onPress={() => confirmDelete(item, date)}
                 />
-              </View>
+              </Card>
             );
           }}
         />
@@ -144,9 +140,9 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 0,
+    padding: 0,
     paddingRight: spacing.xs,
-    borderRadius: radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
   },
   rowBody: {
     flex: 1,
