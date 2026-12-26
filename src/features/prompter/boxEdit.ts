@@ -1,10 +1,26 @@
 import type { PrompterBox } from './layout';
 
-/** The area the text box must stay inside (safe area minus a margin). */
+/** The area the text box must stay inside (the whole screen in the recorder). */
 export type Bounds = { left: number; top: number; right: number; bottom: number };
 
 /** Smallest box that still shows a couple of readable lines. */
 export const MIN_BOX_SIZE = { width: 160, height: 96 } as const;
+
+/**
+ * Top-left position of a round handle centered on a box corner, pulled back
+ * on screen when the box touches an edge so it can always be grabbed.
+ */
+export function handlePosition(
+  corner: { x: number; y: number },
+  size: number,
+  bounds: Bounds,
+  margin: number,
+): { left: number; top: number } {
+  return {
+    left: clamp(corner.x - size / 2, bounds.left + margin, bounds.right - size - margin),
+    top: clamp(corner.y - size / 2, bounds.top + margin, bounds.bottom - size - margin),
+  };
+}
 
 /** A box stored as fractions of the screen, so it fits other screen sizes. */
 export type BoxFractions = { x: number; y: number; width: number; height: number };

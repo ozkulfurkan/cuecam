@@ -19,11 +19,11 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.accent,
-        tabBarInactiveTintColor: colors.textMuted,
-        // Flat bar that blends into the screens: no top rule, no Android shadow.
+        tabBarActiveTintColor: colors.onAccent,
+        tabBarInactiveTintColor: colors.onAccentMuted,
+        // Flat burgundy bar under the white screens: no top rule, no Android shadow.
         tabBarStyle: {
-          backgroundColor: colors.background,
+          backgroundColor: colors.accent,
           borderTopWidth: 0,
           elevation: 0,
         },

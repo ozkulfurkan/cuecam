@@ -224,6 +224,7 @@ Claude bu dosyayı **yukarıdan aşağıya** işler. Sıra önemlidir; bir işin
 ## Ek istekler · Kayıt ekranı (Furkan, 2026-11-02)
 
 - [~] **PRM-34** Metin kutusunun konumu ve boyutu elle ayarlanabilir — CİHAZ
+  - Güncelleme (2026-12-27): kutu artık ekranın her yerine taşınabiliyor → BUG-2.
   - Kabul: Kayıt başlamadan önce metin kutusu sürüklenerek taşınabiliyor, sağ alt köşedeki tutamaçla büyütülüp küçültülebiliyor; geri sayım/kayıt sırasında kilitli. Ayar her kamera yönü için (dikey, yatay-sol, yatay-sağ) ayrı ve kalıcı; sıfırla düğmesi varsayılana döndürüyor. Kutu güvenli alanın ve üst düğme sırasının dışına taşamıyor, en küçük 160×96.
   - Durum: kutu turuncu kesikli çerçeveyle gösteriliyor (yalnız kayıt dışındayken). Konum/boyut ekran oranı olarak MMKV'de (`prompter.box.top|left|right`) saklanıyor, başka ekran boyutunda ölçekleniyor. Yatayda kontroller (kaydırıcılar, kayıt düğmesi) varsayılan düzende kalıyor; kutu üstlerine taşınırsa kullanıcı tercihi. Mantık `features/prompter/boxEdit.ts` + testler; emülatörde taşıma, boyutlama, sıfırla ve kayıt sırasında kilit doğrulandı.
   - Cihazda nasıl test edilir (yeni APK veya dev build; native değişiklik yok):
@@ -365,5 +366,19 @@ Claude bu dosyayı **yukarıdan aşağıya** işler. Sıra önemlidir; bir işin
     2. Sol üstte yalnız geri oku olmalı, "(tabs)" yazmamalı; oka basınca Senaryolar listesine dönmeli.
     3. Yeni senaryo (+) ile de aynı ekranı aç ve kontrol et; klavye açıkken metin alanı klavyenin üstünde kalmalı.
     4. Android'de düzenleyici başlığı eskisi gibi görünmeli.
+
+- [~] **BUG-2** Kayıt ekranı ve tema geri bildirimi (Furkan, TestFlight 1.0.0 (3), 2026-12-27) — CİHAZ
+  - Yatayda düğmeler ve metin üst üste biniyordu: kayıt düğmesi artık kameradan uzak kenarda, dikeyde ortada; hız/boyut kaydırıcıları ayar düğmesiyle açılıp kapanıyor (yatayda kapalı, dikeyde açık başlar). iOS yatayda yan boşluğu tek kenarda bildirebildiği için iki kenarda büyük olan kullanılıyor (`useScreenInsets`). Yatayda eski kayıtlı kutu konumları bir kez sıfırlanır.
+  - Metin kutusu ekranın her yerine sürüklenebiliyor (PRM-34'teki "üst düğme sırasının dışına taşamaz" kuralı kalktı); düğmeler kutunun üstünde kalır. Sıfırla düğmesi kayıt düğmesinin yanına taşındı.
+  - Geri sayımdan sonra kayıt hemen başlar, metin 2 sn bekler (`SCROLL_DELAY_MS`).
+  - Yazı boyutu aralığı 8–48 (önceden 24–64).
+  - Varsayılan tema açık bordo-beyaz; kamera üstündeki paneller siyah yerine bordo.
+  - Doğrulama: birim testleri ve Android emülatörü (dikey, yatay-sol, sürükleme, kayıt). iPhone'da bakılacak:
+    1. Telefonu iki yöne de yatır: metin, X, kamera, kayıt ve ayar düğmeleri çakışmamalı; hiçbiri Dynamic Island'ın altında kalmamalı.
+    2. Ayar düğmesine bas → kaydırıcılar açılmalı, tekrar basınca kapanmalı.
+    3. Kutuyu dört köşeye sürükle; tutamaç hep ekranda kalmalı; ↺ varsayılana döndürmeli.
+    4. Kayda bas: 3-2-1, sonra 2 sn sabit metin, sonra akış.
+    5. Boyutu 8 ve 48 yap; Ayarlar ekranındaki önizleme de değişmeli.
+    6. Tüm ekranlar açık/bordo mu; klavye ve sistem uyarıları açık renkte mi?
 
 - Gözlem (PRM-8, Android emülatör): Kayıt ekranında uygulama arka plandan dönünce gizli durum çubuğu yeniden görünüyor. → PRM-16'da düzeltildi (öne gelince yeniden gizleniyor); telefonda doğrulanmalı.

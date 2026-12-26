@@ -3,11 +3,11 @@ import { setStatusBarHidden, StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { SymbolView } from 'expo-symbols';
 import { AppState, Pressable, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { IconButton } from '@/components/IconButton';
 import { CameraPermissionGate } from '@/features/camera/CameraPermissionGate';
 import { Recorder } from '@/features/camera/Recorder';
+import { useScreenInsets } from '@/features/camera/useScreenInsets';
 import { useRecorderOrientationLock } from '@/features/camera/useRecorderOrientationLock';
 import { prompterText, resolveRecorderScript } from '@/features/scripts/recorderScript';
 import { usePrompterSettings } from '@/features/prompter/usePrompterSettings';
@@ -25,6 +25,7 @@ export default function RecordScreen() {
   const router = useRouter();
   const { colors } = useTheme();
   const { t } = useI18n();
+  const insets = useScreenInsets();
   const { scriptId } = useLocalSearchParams<{ scriptId?: string }>();
   const [lastUsedId] = useState(loadLastScriptId);
   // Picked in the script sheet; wins over the script the screen was opened with.
@@ -67,7 +68,18 @@ export default function RecordScreen() {
         <Recorder text={prompterText(script, t('sample.script'))} onBusyChange={setRecording} />
         {recording ? null : (
           // Which script is in the prompter, between Close and the camera switch.
-          <SafeAreaView edges={['top']} style={styles.scriptBar} pointerEvents="box-none">
+          <View
+            style={[
+              styles.scriptBar,
+              {
+                top: insets.top,
+                // Clear of the Close and camera-switch buttons on either side.
+                left: insets.side + touchTarget + spacing.md * 2,
+                right: insets.side + touchTarget + spacing.md * 2,
+              },
+            ]}
+            pointerEvents="box-none"
+          >
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={t('recorder.currentScript', { title: scriptTitle })}
@@ -95,18 +107,21 @@ export default function RecordScreen() {
                 size={iconSize.sm}
               />
             </Pressable>
-          </SafeAreaView>
+          </View>
         )}
       </CameraPermissionGate>
       {recording ? null : (
-        <SafeAreaView edges={['top', 'left']} style={styles.close} pointerEvents="box-none">
+        <View
+          style={[styles.close, { top: insets.top, left: insets.side }]}
+          pointerEvents="box-none"
+        >
           <IconButton
             icon={{ ios: 'xmark', android: 'close' }}
             accessibilityLabel={t('common.close')}
             variant="overlay"
             onPress={() => router.back()}
           />
-        </SafeAreaView>
+        </View>
       )}
       <ScriptPicker
         visible={picking}
@@ -136,16 +151,10 @@ const styles = StyleSheet.create({
   },
   close: {
     position: 'absolute',
-    top: 0,
-    left: 0,
     padding: spacing.md,
   },
   scriptBar: {
     position: 'absolute',
-    top: 0,
-    // Clear of the Close and camera-switch buttons on either side.
-    left: touchTarget + spacing.md * 2,
-    right: touchTarget + spacing.md * 2,
     alignItems: 'center',
     paddingVertical: spacing.md,
   },

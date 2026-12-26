@@ -4,8 +4,11 @@ import type { BoxFractions } from '@/features/prompter/boxEdit';
 import { storage } from './storage';
 
 // One custom box per camera side: portrait (camera on top) and the two
-// landscape directions need different spots next to the lens.
-const keyFor = (side: CameraSide) => `prompter.box.${side}`;
+// landscape directions need different spots next to the lens. The landscape keys
+// are versioned: the controls moved in that layout (BUG-2), so boxes placed
+// around the old ones would end up under the record button.
+const keyFor = (side: CameraSide) =>
+  side === 'top' ? 'prompter.box.top' : `prompter.box.v2.${side}`;
 
 const isFraction = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 1;

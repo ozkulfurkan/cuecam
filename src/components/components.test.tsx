@@ -110,22 +110,22 @@ describe('ThemeProvider', () => {
     return <Text>{`${scheme} ${colors.background}`}</Text>;
   }
 
-  it('defaults to dark', async () => {
+  it('defaults to the light burgundy and white palette', async () => {
     await render(
       <ThemeProvider>
         <SchemeProbe />
       </ThemeProvider>,
     );
-    expect(screen.getByText(`dark ${darkPalette.background}`)).toBeTruthy();
+    expect(screen.getByText(`light ${lightPalette.background}`)).toBeTruthy();
   });
 
-  it('switches to the light palette', async () => {
+  it('switches to the dark palette', async () => {
     await render(
-      <ThemeProvider preference="light">
+      <ThemeProvider preference="dark">
         <SchemeProbe />
       </ThemeProvider>,
     );
-    expect(screen.getByText(`light ${lightPalette.background}`)).toBeTruthy();
+    expect(screen.getByText(`dark ${darkPalette.background}`)).toBeTruthy();
   });
 });
 

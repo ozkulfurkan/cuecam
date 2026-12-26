@@ -1,4 +1,4 @@
-import { controlsArea, prompterBox } from './layout';
+import { controlsArea, labelTop, prompterBox } from './layout';
 
 const portrait = {
   screenWidth: 390,
@@ -64,15 +64,29 @@ describe('landscape', () => {
 
   it('gives the controls the side away from the camera', () => {
     const left = prompterBox({ ...landscape, cameraSide: 'left' });
-    expect(controlsArea(left, 'left', 844, 16)).toEqual({
+    expect(controlsArea(left, 'left', 844, 16, 150)).toEqual({
       left: left.left + left.width + 16,
-      right: 0,
+      right: 150,
     });
 
     const right = prompterBox({ ...landscape, cameraSide: 'right' });
-    expect(controlsArea(right, 'right', 844, 16)).toEqual({
-      left: 0,
+    expect(controlsArea(right, 'right', 844, 16, 150)).toEqual({
+      left: 150,
       right: 844 - right.left + 16,
     });
+  });
+});
+
+describe('labelTop', () => {
+  const limits = { top: 60, bottom: 800 };
+
+  it('goes under the box, or above it when there is no room', () => {
+    const box = { left: 0, top: 100, width: 300, height: 200 };
+    expect(labelTop(box, 32, 8, limits)).toBe(308);
+    expect(labelTop({ ...box, top: 590 }, 32, 8, limits)).toBe(550);
+  });
+
+  it('stays on screen when the box fills it', () => {
+    expect(labelTop({ left: 0, top: 0, width: 300, height: 840 }, 32, 8, limits)).toBe(60);
   });
 });

@@ -1,6 +1,7 @@
-// Brand palette · "Bordo": burgundy-tinted near-black surfaces with a rose
-// accent that matches the burgundy and white app logo. The record button keeps
-// its pure red; it stands apart by shape (round shutter) and placement.
+// Brand palette · "Bordo & white": white screens with burgundy titles, buttons
+// and tab bar, matching the app logo (the app default). The dark palette keeps
+// the same accents on burgundy-tinted dark surfaces. The record button keeps its
+// pure red; it stands apart by shape (round shutter) and placement.
 // Both palettes must share the same keys.
 export type Palette = {
   background: string;
@@ -11,6 +12,8 @@ export type Palette = {
   textMuted: string;
   accent: string;
   onAccent: string;
+  /** Less prominent content on the accent color (inactive tabs). */
+  onAccentMuted: string;
   /** Faint accent wash behind accent icons (icon tiles, selected rows). */
   accentSoft: string;
   record: string;
@@ -18,6 +21,16 @@ export type Palette = {
   /** Translucent backing for text drawn over the live camera (prompter, controls). */
   scrim: string;
   onScrim: string;
+  /** Unfilled part of a slider drawn on the scrim. */
+  scrimTrack: string;
+};
+
+// The camera image underneath is the same in both themes, so these are too.
+// Dense enough for white text to stay readable over a bright picture.
+const overCamera = {
+  scrim: 'rgba(74, 8, 24, 0.7)',
+  onScrim: '#FFFFFF',
+  scrimTrack: 'rgba(255, 255, 255, 0.35)',
 };
 
 export const darkPalette: Palette = {
@@ -29,26 +42,25 @@ export const darkPalette: Palette = {
   textMuted: '#A8999E',
   accent: '#D6335A',
   onAccent: '#FFFFFF',
+  onAccentMuted: '#F6D5DD',
   accentSoft: 'rgba(214, 51, 90, 0.16)',
   record: '#FF3B30',
   onRecord: '#FFFFFF',
-  scrim: 'rgba(12, 4, 8, 0.6)',
-  onScrim: '#FFFFFF',
+  ...overCamera,
 };
 
 export const lightPalette: Palette = {
-  background: '#FBF8F9',
+  background: '#FFF9FA',
   surface: '#FFFFFF',
-  surfaceRaised: '#F3ECEF',
-  border: '#E8DEE2',
-  text: '#1A1014',
-  textMuted: '#685A60',
-  accent: '#A3183A',
+  surfaceRaised: '#F8E9ED',
+  border: '#EFD9DF',
+  text: '#2B0A13',
+  textMuted: '#7A5560',
+  accent: '#8A1538',
   onAccent: '#FFFFFF',
-  accentSoft: 'rgba(163, 24, 58, 0.10)',
+  onAccentMuted: '#E3B9C4',
+  accentSoft: 'rgba(138, 21, 56, 0.10)',
   record: '#E5281E',
   onRecord: '#FFFFFF',
-  // The camera image underneath is the same in both themes, so the scrim is too.
-  scrim: 'rgba(12, 4, 8, 0.6)',
-  onScrim: '#FFFFFF',
+  ...overCamera,
 };

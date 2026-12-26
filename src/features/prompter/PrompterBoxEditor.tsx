@@ -3,23 +3,19 @@ import { useEffect, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 
-import { IconButton } from '@/components/IconButton';
 import { useI18n } from '@/i18n/I18nProvider';
-import { frameBorderWidth, iconSize, radius, touchTarget, useTheme } from '@/theme';
+import { frameBorderWidth, iconSize, radius, spacing, touchTarget, useTheme } from '@/theme';
 
-import { moveBox, resizeBox, type Bounds } from './boxEdit';
+import { handlePosition, moveBox, resizeBox, type Bounds } from './boxEdit';
 import type { PrompterBox } from './layout';
 
 type Props = {
   box: PrompterBox;
   bounds: Bounds;
-  /** True when the user has moved/resized the box (shows the reset button). */
-  isCustom: boolean;
   /** Called on every drag step, to redraw the box. */
   onChange: (box: PrompterBox) => void;
   /** Called once when a drag ends, to save the box. */
   onCommit: (box: PrompterBox) => void;
-  onReset: () => void;
 };
 
 /**
@@ -27,7 +23,7 @@ type Props = {
  * box to move it, drag the corner handle to resize it. Setup happens while no
  * take is running, so the gestures run on the JS thread (simpler, no worklets).
  */
-export function PrompterBoxEditor({ box, bounds, isCustom, onChange, onCommit, onReset }: Props) {
+export function PrompterBoxEditor({ box, bounds, onChange, onCommit }: Props) {
   const { colors } = useTheme();
   const { t } = useI18n();
   const start = useRef(box);
@@ -78,7 +74,8 @@ export function PrompterBoxEditor({ box, bounds, isCustom, onChange, onCommit, o
               left: box.left,
               width: box.width,
               height: box.height,
-              borderColor: colors.accent,
+              // White: burgundy would disappear against the burgundy box.
+              borderColor: colors.onScrim,
             },
           ]}
         />
@@ -90,9 +87,13 @@ export function PrompterBoxEditor({ box, bounds, isCustom, onChange, onCommit, o
           style={[
             styles.handle,
             {
-              // Centered on the bottom-right corner, half outside the box.
-              top: box.top + box.height - touchTarget / 2,
-              left: box.left + box.width - touchTarget / 2,
+              // On the bottom-right corner, half outside the box where it fits.
+              ...handlePosition(
+                { x: box.left + box.width, y: box.top + box.height },
+                touchTarget,
+                bounds,
+                spacing.sm,
+              ),
               backgroundColor: colors.accent,
             },
           ]}
@@ -104,20 +105,6 @@ export function PrompterBoxEditor({ box, bounds, isCustom, onChange, onCommit, o
           />
         </View>
       </GestureDetector>
-      {isCustom ? (
-        <View
-          style={[
-            styles.reset,
-            { top: box.top - touchTarget / 2, left: box.left + box.width - touchTarget / 2 },
-          ]}
-        >
-          <IconButton
-            icon={{ ios: 'arrow.counterclockwise', android: 'restart_alt' }}
-            accessibilityLabel={t('prompter.resetBox')}
-            onPress={onReset}
-          />
-        </View>
-      ) : null}
     </>
   );
 }
@@ -137,5 +124,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  reset: { position: 'absolute' },
 });

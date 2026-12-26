@@ -1,6 +1,7 @@
 import {
   clampBox,
   fromFractions,
+  handlePosition,
   MIN_BOX_SIZE,
   moveBox,
   resizeBox,
@@ -72,6 +73,19 @@ describe('clampBox', () => {
       width: 300,
       height: 200,
     });
+  });
+});
+
+describe('handlePosition', () => {
+  const screen: Bounds = { left: 0, top: 0, right: 400, bottom: 800 };
+
+  it('is centered on the corner', () => {
+    expect(handlePosition({ x: 200, y: 300 }, 48, screen, 8)).toEqual({ left: 176, top: 276 });
+  });
+
+  it('stays fully on screen when the box touches the edges', () => {
+    expect(handlePosition({ x: 400, y: 800 }, 48, screen, 8)).toEqual({ left: 344, top: 744 });
+    expect(handlePosition({ x: 0, y: 0 }, 48, screen, 8)).toEqual({ left: 8, top: 8 });
   });
 });
 

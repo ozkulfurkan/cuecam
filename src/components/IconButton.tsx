@@ -11,7 +11,7 @@ type Props = {
   onPress: () => void;
   /**
    * filled: on app surfaces · plain: no background (headers, rows) ·
-   * overlay: translucent dark circle for buttons drawn over the camera or video ·
+   * overlay: translucent burgundy circle for buttons drawn over the camera or video ·
    * accent: brand-colored circle for the main action of a row or screen.
    */
   variant?: 'filled' | 'plain' | 'overlay' | 'accent';
@@ -53,7 +53,7 @@ export function IconButton({
             ? colors.onScrim
             : variant === 'accent'
               ? colors.onAccent
-              : colors.text
+              : colors.accent
         }
         size={iconSize.md}
       />

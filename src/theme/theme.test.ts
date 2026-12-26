@@ -13,10 +13,10 @@ describe('resolveColorScheme', () => {
     expect(resolveColorScheme('system', 'dark')).toBe('dark');
   });
 
-  it('falls back to dark when the system scheme is unknown', () => {
-    expect(resolveColorScheme('system', null)).toBe('dark');
-    expect(resolveColorScheme('system', undefined)).toBe('dark');
-    expect(resolveColorScheme('system', 'unspecified')).toBe('dark');
+  it('falls back to light when the system scheme is unknown', () => {
+    expect(resolveColorScheme('system', null)).toBe('light');
+    expect(resolveColorScheme('system', undefined)).toBe('light');
+    expect(resolveColorScheme('system', 'unspecified')).toBe('light');
   });
 });
 
@@ -49,6 +49,9 @@ describe.each([
     ['text', 'surface', 4.5],
     ['textMuted', 'background', 4.5],
     ['onAccent', 'accent', 4.5],
+    ['onAccentMuted', 'accent', 3],
+    ['textMuted', 'surfaceRaised', 4.5],
+    ['accent', 'surfaceRaised', 3],
     ['accent', 'background', 3],
     ['onRecord', 'record', 3],
     ['record', 'background', 3],

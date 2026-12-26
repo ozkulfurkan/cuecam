@@ -20,6 +20,8 @@ type Props = {
   onChange: (value: number) => void;
   accessibilityLabel: string;
   disabled?: boolean;
+  /** surface: on app screens · overlay: on the scrim over the camera. */
+  variant?: 'surface' | 'overlay';
 };
 
 const ACCESSIBILITY_ACTIONS = [{ name: 'increment' }, { name: 'decrement' }] as const;
@@ -34,8 +36,10 @@ export function Slider({
   onChange,
   accessibilityLabel,
   disabled = false,
+  variant = 'surface',
 }: Props) {
   const { colors } = useTheme();
+  const overlay = variant === 'overlay';
   const trackWidth = useSharedValue(0);
   const ratio = useSharedValue(valueToRatio(value, min, max));
 
@@ -98,8 +102,19 @@ export function Slider({
         onLayout={onLayout}
         style={[styles.container, disabled && styles.disabled]}
       >
-        <View style={[styles.track, { backgroundColor: colors.surfaceRaised }]}>
-          <Animated.View style={[styles.fill, { backgroundColor: colors.accent }, fillStyle]} />
+        <View
+          style={[
+            styles.track,
+            { backgroundColor: overlay ? colors.scrimTrack : colors.surfaceRaised },
+          ]}
+        >
+          <Animated.View
+            style={[
+              styles.fill,
+              { backgroundColor: overlay ? colors.onScrim : colors.accent },
+              fillStyle,
+            ]}
+          />
         </View>
         <Animated.View
           style={[

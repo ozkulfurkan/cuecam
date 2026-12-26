@@ -10,18 +10,19 @@ import {
   View,
 } from 'react-native';
 import { useCameraDevices, useVideoOutput } from 'react-native-vision-camera';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
 import { IconButton } from '@/components/IconButton';
 import { Notice } from '@/components/Notice';
 import { resolvePrompterBox, toFractions, type Bounds } from '@/features/prompter/boxEdit';
-import { controlsArea, prompterBox, type PrompterBox } from '@/features/prompter/layout';
+import { controlsArea, labelTop, prompterBox, type PrompterBox } from '@/features/prompter/layout';
 import { HOLD_DELAY_MS, Prompter } from '@/features/prompter/Prompter';
 import { PrompterBoxEditor } from '@/features/prompter/PrompterBoxEditor';
 import { PrompterControls } from '@/features/prompter/PrompterControls';
 import { JUMP_LINES, type KeyAction } from '@/features/prompter/keyBindings';
+import { SCROLL_DELAY_MS } from '@/features/prompter/countdown';
 import { useCountdown } from '@/features/prompter/useCountdown';
+import { useDelayed } from '@/features/prompter/useDelayed';
 import { useHardwareKeys } from '@/features/prompter/useHardwareKeys';
 import { PerfPanel } from '@/features/perf/PerfPanel';
 import { usePrompterSettings } from '@/features/prompter/usePrompterSettings';
@@ -34,7 +35,15 @@ import {
   loadPendingRecording,
   savePendingRecording,
 } from '@/storage/pendingRecording';
-import { fontSize, radius, spacing, textStyles, touchTarget, useTheme } from '@/theme';
+import {
+  fontSize,
+  radius,
+  recordButtonSize,
+  spacing,
+  textStyles,
+  touchTarget,
+  useTheme,
+} from '@/theme';
 
 import { CameraPreview } from './CameraPreview';
 import { saveNotice, type SaveStatus } from './gallery';
@@ -56,6 +65,7 @@ import { resolutionFor } from './videoQuality';
 import { formatDuration, isRecordingBusy, type FinishedRecording } from './recording';
 import { saveToGallery } from './saveToGallery';
 import { useInterfaceOrientation } from './useInterfaceOrientation';
+import { useScreenInsets } from './useScreenInsets';
 import { useVideoRecording } from './useVideoRecording';
 
 type Props = {
@@ -69,7 +79,7 @@ type Props = {
 export function Recorder({ text, onBusyChange }: Props) {
   const { colors } = useTheme();
   const { t } = useI18n();
-  const insets = useSafeAreaInsets();
+  const insets = useScreenInsets();
   const window = useWindowDimensions();
   const orientation = useInterfaceOrientation();
   const [position, setPosition] = useState<LensPosition>(DEFAULT_POSITION);
@@ -114,9 +124,10 @@ export function Recorder({ text, onBusyChange }: Props) {
   const [jump, setJump] = useState<{ id: number; lines: number }>();
   // Press-and-hold doubles the scroll speed until released (PRM-35).
   const [boosted, setBoosted] = useState(false);
-  // The text only moves while the camera is actually recording, so recording
-  // and scrolling start together once the countdown hands over.
-  const playing = isRecording && !paused;
+  // Recording starts when the countdown ends; the text waits a moment longer so
+  // the reader can settle before the first line moves.
+  const scrollReady = useDelayed(isRecording, SCROLL_DELAY_MS);
+  const playing = scrollReady && !paused;
   const busy = isRecordingBusy(state) || countdown.isRunning;
   const boostActive = boosted && playing;
 
@@ -221,6 +232,7 @@ export function Recorder({ text, onBusyChange }: Props) {
   // Next to the front lens: under the top row of buttons in portrait, against
   // the camera edge in landscape (see layout.ts).
   const cameraSide = cameraSideFor(orientation);
+  const landscape = cameraSide !== 'top';
   const topOffset = insets.top + spacing.md + touchTarget + spacing.sm;
   const defaultBox = prompterBox({
     screenWidth: window.width,
@@ -228,18 +240,13 @@ export function Recorder({ text, onBusyChange }: Props) {
     cameraSide,
     topOffset,
     bottomOffset: insets.bottom + spacing.lg,
-    sideOffset: (cameraSide === 'left' ? insets.left : insets.right) + spacing.md,
+    sideOffset: insets.side + spacing.md,
   });
-  // The user may move and resize the box before a take (PRM-34/35): it stays
-  // under the top row of buttons and inside the safe area. One box is kept per
-  // camera side, as fractions of the screen.
+  // The user may move and resize the box before a take (PRM-34) anywhere on the
+  // screen; the buttons are drawn on top of it, so they always stay reachable.
+  // One box is kept per camera side, as fractions of the screen.
   const screenSize = { width: window.width, height: window.height };
-  const bounds: Bounds = {
-    left: insets.left + spacing.sm,
-    top: topOffset,
-    right: window.width - insets.right - spacing.sm,
-    bottom: window.height - insets.bottom - spacing.sm,
-  };
+  const bounds: Bounds = { left: 0, top: 0, right: window.width, bottom: window.height };
   const [savedBoxes, setSavedBoxes] = useState<
     Record<CameraSide, ReturnType<typeof loadPrompterBox>>
   >(() => ({
@@ -262,20 +269,70 @@ export function Recorder({ text, onBusyChange }: Props) {
     setSavedBoxes((boxes) => ({ ...boxes, [cameraSide]: undefined }));
     setDraftBox(undefined);
   };
-  // Controls follow the default layout, so a moved box never pushes the
-  // sliders and record button off screen in landscape.
-  const controls = controlsArea(defaultBox, cameraSide, window.width, spacing.md);
-  const pausedLabelTop = Math.min(
-    box.top + box.height + spacing.sm,
-    // In landscape the box reaches the bottom; keep the label on screen.
-    window.height - insets.bottom - spacing.xl - spacing.md,
+  // Landscape: the buttons form a rail on the edge away from the camera, and
+  // sliders and notices use the column between it and the default text box.
+  const railEdge = insets.side + spacing.md;
+  const controls = controlsArea(
+    defaultBox,
+    cameraSide,
+    window.width,
+    spacing.md,
+    railEdge + recordButtonSize.outer + spacing.md,
   );
-  // Dev performance panel: under the "Paused" label in portrait; in landscape
-  // (box full height) at the top of the controls side.
-  const perfPanelPosition =
-    cameraSide === 'top'
-      ? { top: pausedLabelTop + spacing.xl + spacing.sm, left: box.left }
-      : { top: box.top, left: controls.left + spacing.md };
+  // Speed and size sliders: always at hand in portrait, tucked away in landscape
+  // where the screen is short. The button next to Record toggles them.
+  const [controlsOpen, setControlsOpen] = useState({ portrait: true, landscape: false });
+  const layoutName = landscape ? 'landscape' : 'portrait';
+  const showControls = controlsOpen[layoutName];
+  // "Paused" / "2x speed": next to the text, never on top of it by default.
+  const statusPosition = landscape
+    ? {
+        top: topOffset,
+        left: controls.left,
+        width: window.width - controls.left - controls.right,
+      }
+    : {
+        top: labelTop(box, spacing.xl, spacing.sm, {
+          top: topOffset,
+          bottom: window.height - insets.bottom,
+        }),
+        left: box.left,
+        width: box.width,
+      };
+  // Dev performance panel: under the status label.
+  const perfPanelPosition = {
+    top: statusPosition.top + spacing.xl + spacing.sm,
+    left: statusPosition.left,
+  };
+
+  const recordButton = (
+    <RecordButton
+      isRecording={isRecording || countdown.isRunning}
+      label={countdown.isRunning ? t('recorder.cancelCountdown') : undefined}
+      disabled={state.status === 'starting' || state.status === 'stopping'}
+      onPress={onRecordPress}
+    />
+  );
+  const controlsToggle = (
+    <IconButton
+      icon={{ ios: 'slider.horizontal.3', android: 'tune' }}
+      accessibilityLabel={t(showControls ? 'prompter.hideControls' : 'prompter.showControls')}
+      variant={showControls ? 'accent' : 'overlay'}
+      onPress={() => setControlsOpen((open) => ({ ...open, [layoutName]: !open[layoutName] }))}
+    />
+  );
+  // Keeps its place while hidden, so the other buttons do not shift.
+  const resetButton =
+    savedBox !== undefined && !busy ? (
+      <IconButton
+        icon={{ ios: 'arrow.counterclockwise', android: 'restart_alt' }}
+        accessibilityLabel={t('prompter.resetBox')}
+        variant="overlay"
+        onPress={resetBox}
+      />
+    ) : (
+      <View style={styles.buttonSpace} />
+    );
 
   return (
     <View style={StyleSheet.absoluteFill}>
@@ -314,28 +371,17 @@ export function Recorder({ text, onBusyChange }: Props) {
         onHoldEnd={() => setBoosted(false)}
       />
       {!busy ? (
-        <PrompterBoxEditor
-          box={box}
-          bounds={bounds}
-          isCustom={savedBox !== undefined}
-          onChange={setDraftBox}
-          onCommit={commitBox}
-          onReset={resetBox}
-        />
+        <PrompterBoxEditor box={box} bounds={bounds} onChange={setDraftBox} onCommit={commitBox} />
       ) : null}
       {boostActive ? (
         <Notice
           message={t('prompter.boost')}
           tone="warning"
-          style={[styles.pausedLabel, { top: pausedLabelTop, left: box.left, width: box.width }]}
+          style={[styles.pausedLabel, statusPosition]}
         />
       ) : null}
       {isRecording && paused ? (
-        // Centered under the text box (in landscape it sits to one side).
-        <Notice
-          message={t('recorder.paused')}
-          style={[styles.pausedLabel, { top: pausedLabelTop, left: box.left, width: box.width }]}
-        />
+        <Notice message={t('recorder.paused')} style={[styles.pausedLabel, statusPosition]} />
       ) : null}
 
       {__DEV__ ? <PerfPanel resetKey={restartKey} style={perfPanelPosition} /> : null}
@@ -351,7 +397,7 @@ export function Recorder({ text, onBusyChange }: Props) {
         </View>
       ) : null}
 
-      <SafeAreaView edges={['top']} style={styles.top} pointerEvents="box-none">
+      <View style={[styles.top, { top: insets.top }]} pointerEvents="box-none">
         {isRecordingBusy(state) ? (
           <View
             accessibilityRole="timer"
@@ -363,9 +409,12 @@ export function Recorder({ text, onBusyChange }: Props) {
             </Text>
           </View>
         ) : null}
-      </SafeAreaView>
+      </View>
 
-      <SafeAreaView edges={['top', 'right']} style={styles.topRight} pointerEvents="box-none">
+      <View
+        style={[styles.topRight, { top: insets.top, right: insets.side }]}
+        pointerEvents="box-none"
+      >
         {canSwitch && !busy ? (
           <IconButton
             icon={{ ios: 'arrow.triangle.2.circlepath.camera', android: 'cameraswitch' }}
@@ -376,12 +425,16 @@ export function Recorder({ text, onBusyChange }: Props) {
             onPress={() => setPosition(otherPosition)}
           />
         ) : null}
-      </SafeAreaView>
+      </View>
 
-      <SafeAreaView
-        edges={['bottom', 'left', 'right']}
-        // Full width in portrait; the side away from the camera in landscape.
-        style={[styles.bottom, { left: controls.left, right: controls.right }]}
+      <View
+        testID="recorder-column"
+        // Full width in portrait; the free column in landscape.
+        style={[
+          styles.bottom,
+          landscape && styles.bottomLandscape,
+          { left: controls.left, right: controls.right, bottom: insets.bottom },
+        ]}
         pointerEvents="box-none"
       >
         {heat !== 'none' ? (
@@ -414,19 +467,46 @@ export function Recorder({ text, onBusyChange }: Props) {
             onPress={() => Linking.openSettings()}
           />
         ) : null}
-        <PrompterControls
-          speed={settings.speed}
-          fontSize={settings.fontSize}
-          onSpeedChange={settings.setSpeed}
-          onFontSizeChange={settings.setFontSize}
-        />
-        <RecordButton
-          isRecording={isRecording || countdown.isRunning}
-          label={countdown.isRunning ? t('recorder.cancelCountdown') : undefined}
-          disabled={state.status === 'starting' || state.status === 'stopping'}
-          onPress={onRecordPress}
-        />
-      </SafeAreaView>
+        {showControls ? (
+          <PrompterControls
+            speed={settings.speed}
+            fontSize={settings.fontSize}
+            onSpeedChange={settings.setSpeed}
+            onFontSizeChange={settings.setFontSize}
+          />
+        ) : null}
+        {landscape ? null : (
+          <View style={styles.buttonRow} pointerEvents="box-none">
+            {resetButton}
+            {recordButton}
+            {controlsToggle}
+          </View>
+        )}
+      </View>
+
+      {landscape ? (
+        <>
+          <View
+            testID="recorder-rail"
+            style={[styles.rail, cameraSide === 'left' ? { right: railEdge } : { left: railEdge }]}
+            pointerEvents="box-none"
+          >
+            {recordButton}
+          </View>
+          <View
+            style={[
+              styles.rail,
+              styles.railBottom,
+              { bottom: insets.bottom + spacing.sm },
+              cameraSide === 'left' ? { right: railEdge } : { left: railEdge },
+            ]}
+            pointerEvents="box-none"
+          >
+            {resetButton}
+            {controlsToggle}
+          </View>
+        </>
+      ) : null}
     </View>
   );
 }
@@ -462,6 +542,29 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     padding: spacing.lg,
   },
+  // The notices column sits on the screen edge: small margins, no side padding.
+  bottomLandscape: {
+    paddingHorizontal: 0,
+    paddingVertical: spacing.sm,
+    gap: spacing.sm,
+  },
+  buttonRow: {
+    alignSelf: 'stretch',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  buttonSpace: { width: touchTarget, height: touchTarget },
+  // Vertically centered on the edge, like the shutter of the system camera.
+  rail: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    width: recordButtonSize.outer,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  railBottom: { top: 'auto', gap: spacing.sm },
   pausedLabel: {
     position: 'absolute',
   },

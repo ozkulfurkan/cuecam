@@ -21,6 +21,11 @@ it('forgets the box on reset', () => {
   expect(loadPrompterBox('left')).toBeUndefined();
 });
 
+it('drops landscape boxes placed around the old controls', () => {
+  storage.set('prompter.box.left', JSON.stringify(box));
+  expect(loadPrompterBox('left')).toBeUndefined();
+});
+
 it('ignores corrupt or out-of-range values', () => {
   storage.set('prompter.box.top', '{bad json');
   expect(loadPrompterBox('top')).toBeUndefined();

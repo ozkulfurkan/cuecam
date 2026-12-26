@@ -4,8 +4,8 @@ const BUNDLE_ID = 'com.ozkulfurkan.cuecam';
 const EAS_PROJECT_ID = '94218dda-82ec-427f-8f8c-1017420af340';
 
 // Native config cannot import from src/theme (app.config.ts is evaluated by Node
-// without the app's module aliases), so this mirrors darkPalette.background there.
-const BACKGROUND = '#0E0A0C';
+// without the app's module aliases), so this mirrors lightPalette.background there.
+const BACKGROUND = '#FFF9FA';
 // Brand burgundy behind the white logo: splash screen and Android adaptive icon
 // (mid tone of the icon gradient in scripts/generate-icons.mjs).
 const BRAND_BACKGROUND = '#7A1028';
@@ -92,7 +92,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   orientation: 'default',
   icon: './assets/images/icon.png',
   scheme: 'cuecam',
-  userInterfaceStyle: 'dark',
+  userInterfaceStyle: 'light',
   backgroundColor: BACKGROUND,
   ios: {
     bundleIdentifier: BUNDLE_ID,

@@ -18,6 +18,12 @@ it('repairs out-of-range or invalid stored values', () => {
   storage.set('prompter.fontSize', 37);
   expect(loadPrompterSettings()).toEqual({ speed: 10, fontSize: 38 });
 
+  // Saved by a version that allowed up to 64.
+  storage.set('prompter.fontSize', 64);
+  expect(loadPrompterSettings().fontSize).toBe(48);
+  storage.set('prompter.fontSize', 2);
+  expect(loadPrompterSettings().fontSize).toBe(8);
+
   storage.set('prompter.speed', Number.NaN);
   expect(loadPrompterSettings().speed).toBe(4);
 });

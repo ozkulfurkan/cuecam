@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import * as mediaLibraryModule from 'expo-media-library';
 import * as fileSystemModule from 'expo-file-system';
+import * as screenOrientationModule from 'expo-screen-orientation';
 import { Alert, AppState, Dimensions, StyleSheet, type AppStateStatus } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import * as reanimatedModule from 'react-native-reanimated';
@@ -38,6 +39,12 @@ const mediaLibrary = mediaLibraryModule as unknown as {
 const fileSystem = fileSystemModule as unknown as {
   mockFiles: { existing: Set<string> };
   mockDisk: { availableBytes: number };
+};
+
+// Helper from __mocks__/expo-screen-orientation.ts.
+const { Orientation, setMockOrientation } = screenOrientationModule as unknown as {
+  Orientation: typeof screenOrientationModule.Orientation;
+  setMockOrientation: (orientation: screenOrientationModule.Orientation) => void;
 };
 
 // The native ThermalState module, driven by tests through mockThermal.set().
@@ -305,6 +312,11 @@ describe('prompter', () => {
     await renderRecorder();
     await layoutScript();
     await startRecording();
+
+    // The first two seconds of the take: recording, but the text holds still.
+    await runFramesAndRender();
+    expect(prompterOffset()).toBe(0);
+    await act(() => jest.advanceTimersByTime(2000));
 
     await runFramesAndRender();
     const scrolled = prompterOffset();
@@ -686,11 +698,59 @@ describe('text box layout', () => {
   });
 });
 
+describe('landscape layout', () => {
+  const portraitWindow = Dimensions.get('window');
+  const LANDSCAPE = { width: 874, height: 402 };
+  type Rect = { left: number; right: number };
+
+  beforeEach(() => {
+    Dimensions.set({ window: { ...portraitWindow, ...LANDSCAPE } });
+  });
+  afterEach(() => {
+    setMockOrientation(Orientation.PORTRAIT_UP);
+    Dimensions.set({ window: portraitWindow });
+  });
+
+  const styleOf = (element: { props: { style?: unknown } }) =>
+    StyleSheet.flatten(element.props.style as object) as Record<string, number>;
+
+  /** Horizontal extent of an absolutely placed element. */
+  function extent(style: Record<string, number>): Rect {
+    const left = style.left ?? LANDSCAPE.width - style.right - style.width;
+    const right = style.width === undefined ? LANDSCAPE.width - style.right : left + style.width;
+    return { left, right };
+  }
+
+  it.each([
+    ['left', Orientation.LANDSCAPE_RIGHT],
+    ['right', Orientation.LANDSCAPE_LEFT],
+  ])('keeps text, sliders and buttons apart with the camera on the %s', async (side, value) => {
+    setMockOrientation(value);
+    await renderRecorder();
+
+    // Tucked away until asked for.
+    expect(screen.queryByText('Speed 4')).toBeNull();
+    await pressButton('Show speed and text size');
+    expect(screen.getByText('Speed 4')).toBeTruthy();
+
+    const text = extent(styleOf(screen.getByRole('button', { name: 'Script' })));
+    const column = extent(styleOf(screen.getByTestId('recorder-column')));
+    const rail = extent(styleOf(screen.getByTestId('recorder-rail')));
+    const order = side === 'left' ? [text, column, rail] : [rail, column, text];
+    expect(order[0].right).toBeLessThan(order[1].left + 1);
+    expect(order[1].right).toBeLessThan(order[2].left + 1);
+
+    await pressButton('Hide speed and text size');
+    expect(screen.queryByText('Speed 4')).toBeNull();
+  });
+});
+
 describe('hold to speed up', () => {
   it('shows the 2× badge only while the screen is held during a take', async () => {
     await renderRecorder();
     expect(screen.queryByTestId('boost-area')).toBeNull();
     await startRecording();
+    await act(() => jest.advanceTimersByTime(2000));
 
     await fireEvent(screen.getByTestId('boost-area'), 'longPress');
     expect(screen.getByText('2× speed')).toBeTruthy();

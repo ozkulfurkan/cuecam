@@ -20,7 +20,8 @@ export default function RecordingPlayerScreen() {
   });
 
   return (
-    <View style={[styles.root, { backgroundColor: colors.background }]}>
+    // Burgundy around the picture: the player controls are white.
+    <View style={[styles.root, { backgroundColor: colors.accent }]}>
       <StatusBar hidden />
       <VideoView player={player} style={styles.video} contentFit="contain" nativeControls />
       <SafeAreaView edges={['top', 'left', 'right']} style={styles.bar} pointerEvents="box-none">

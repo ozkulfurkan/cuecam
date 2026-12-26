@@ -58,16 +58,33 @@ export function prompterBox(input: Input): PrompterBox {
 }
 
 /**
- * The strip left for the controls (sliders, record button): the full width in
- * portrait, the side away from the camera in landscape.
+ * The strip for sliders and notices: the full width in portrait; in landscape
+ * the column between the text box and the rail of buttons on the far edge.
  */
 export function controlsArea(
   box: PrompterBox,
   cameraSide: CameraSide,
   screenWidth: number,
   gap: number,
+  /** Landscape: width of the button rail, including its distance to the edge. */
+  railWidth = 0,
 ): { left: number; right: number } {
-  if (cameraSide === 'left') return { left: box.left + box.width + gap, right: 0 };
-  if (cameraSide === 'right') return { left: 0, right: screenWidth - box.left + gap };
+  if (cameraSide === 'left') return { left: box.left + box.width + gap, right: railWidth };
+  if (cameraSide === 'right') return { left: railWidth, right: screenWidth - box.left + gap };
   return { left: 0, right: 0 };
+}
+
+/**
+ * Top of a status label that must not cover the text: under the box, or above
+ * it when the box was dragged down to the bottom of the screen.
+ */
+export function labelTop(
+  box: PrompterBox,
+  labelHeight: number,
+  gap: number,
+  limits: { top: number; bottom: number },
+): number {
+  const below = box.top + box.height + gap;
+  if (below + labelHeight <= limits.bottom) return below;
+  return Math.max(box.top - gap - labelHeight, limits.top);
 }

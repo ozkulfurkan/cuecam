@@ -24,7 +24,7 @@ export function ScreenHeader({ title, subtitle, action }: Props) {
         <Text
           accessibilityRole="header"
           numberOfLines={1}
-          style={[textStyles.title, { color: colors.text }]}
+          style={[textStyles.title, { color: colors.accent }]}
         >
           {title}
         </Text>

@@ -39,7 +39,7 @@ __tests__/ veya *.test.ts(x) dosyaları ilgili kodun yanında
 - Her değişiklikten sonra çalıştır ve hatasız olduğundan emin ol:
   `npx tsc --noEmit` · `npm run lint` · `npm test`
 - Mantık içeren her yeni kod için test yaz (UI'dan bağımsız mantığı `features/*/` içinde saf fonksiyonlara ayır ki test edilebilsin).
-- Renk, yazı boyutu ve aralıkları doğrudan yazma; `src/theme` içinden al. Karanlık tema varsayılan.
+- Renk, yazı boyutu ve aralıkları doğrudan yazma; `src/theme` içinden al. Varsayılan tema açık: bordo-beyaz (Furkan, 2026-12-27).
 - Platform farkı olan yerlerde (`Platform.OS`) iki platformu da ele al ve yorumla açıkla.
 - İzin metinleri (kamera, mikrofon, fotoğraf arşivi) `app.config.ts` içinde, TR ve EN.
 - Yeni paket eklemeden önce Expo ile uyumlu olduğunu kontrol et; `npx expo install` kullan.

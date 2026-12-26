@@ -7,7 +7,7 @@
  * (about 5 words per line), a comfortable speaking pace.
  */
 export const SPEED_RANGE = { min: 1, max: 10, step: 1, default: 4 } as const;
-export const FONT_SIZE_RANGE = { min: 24, max: 64, step: 2, default: 36 } as const;
+export const FONT_SIZE_RANGE = { min: 8, max: 48, step: 2, default: 36 } as const;
 
 const LINES_PER_SECOND_PER_LEVEL = 0.125;
 

@@ -14,16 +14,16 @@ export type Theme = {
   colors: Palette;
 };
 
-const ThemeContext = createContext<Theme>({ scheme: 'dark', colors: paletteFor('dark') });
+const ThemeContext = createContext<Theme>({ scheme: 'light', colors: paletteFor('light') });
 
 type Props = {
-  // Comes from settings in PRM-20. Note: app.config.ts sets userInterfaceStyle
-  // 'dark', so 'system' only follows the OS once that is switched to 'automatic'.
+  // The app is burgundy and white by default. Note: app.config.ts sets
+  // userInterfaceStyle 'light', so 'system' only follows the OS once that is switched to 'automatic'.
   preference?: ColorSchemePreference;
   children: ReactNode;
 };
 
-export function ThemeProvider({ preference = 'dark', children }: Props) {
+export function ThemeProvider({ preference = 'light', children }: Props) {
   const systemScheme = useColorScheme();
   const scheme = resolveColorScheme(preference, systemScheme);
   const theme = useMemo(() => ({ scheme, colors: paletteFor(scheme) }), [scheme]);
