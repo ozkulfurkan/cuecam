@@ -29,8 +29,8 @@ English (United States), `tr` → Turkish – tr-TR.
    | 06  | Kayıtlar sekmesi (birkaç video)                     |                                  |
 
 2. Dosyaları şöyle koy: `store/screenshots/raw/en-US/01.png … 06.png` ve
-   `store/screenshots/raw/tr/01.png … 06.png` (`.jpg` de olur). Görseller repoya
-   girmez (`.gitignore`).
+   `store/screenshots/raw/tr/01.png … 06.png` (`.jpg` de olur). Ham ve çerçeveli görseller
+   repoda tutulur.
 3. Çalıştır (Playwright + Chromium gerekir: `npm i -g playwright && npx playwright install chromium`):
 
    ```bash
@@ -39,6 +39,15 @@ English (United States), `tr` → Turkish – tr-TR.
 
 4. Çıktı: `store/screenshots/<dil>/app-store/*.png` (1290×2796, App Store 6.7"/6.9" iPhone) ve
    `store/screenshots/<dil>/play/*.png` (1080×1920, Play telefon). Yükle.
+
+   App Store Connect'e yükleme: Distribution → iOS App → sürüm (1.0) → üstten dili seç
+   (Turkish) → **Previews and Screenshots** → **iPhone** sekmesi (6.9" Display) →
+   `store/screenshots/tr/app-store/01.png … 06.png` dosyalarını sırayla sürükle-bırak → Save.
+   6.9" yüklenince Apple küçük iPhone boyutlarını bundan kendisi üretir.
+
+Durum (2026-12-27): Türkçe set hazır (`tr/`, iPhone'dan, TestFlight sürümü). İngilizce set
+(`raw/en-US/`) henüz yok; App Store'da İngilizce sayfa için ya İngilizce arayüzle çekilmeli ya
+da Türkçe görseller geçici olarak kullanılabilir.
 
 > iPhone ekran görüntüsü yoksa App Store için Android ekran görüntüleri de kullanılabilir
 > (çerçeve aynı boyuta getirir), ama Apple'ın kuralına göre ekranlar uygulamanın iOS'taki
