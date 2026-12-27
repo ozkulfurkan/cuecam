@@ -45,9 +45,9 @@ English (United States), `tr` → Turkish – tr-TR.
    `store/screenshots/tr/app-store/01.png … 06.png` dosyalarını sırayla sürükle-bırak → Save.
    6.9" yüklenince Apple küçük iPhone boyutlarını bundan kendisi üretir.
 
-Durum (2026-12-27): Türkçe set hazır (`tr/`, iPhone'dan, TestFlight sürümü). İngilizce set
-(`raw/en-US/`) henüz yok; App Store'da İngilizce sayfa için ya İngilizce arayüzle çekilmeli ya
-da Türkçe görseller geçici olarak kullanılabilir.
+Durum (2026-12-27): Türkçe (`tr/`) ve İngilizce (`en-US/`) setler hazır, iPhone'dan
+TestFlight sürümüyle çekildi. App Store Connect'te İngilizce için dil seçicide
+**English (U.S.)**, Türkçe için **Turkish** seçilip ilgili `app-store/` klasörü yüklenir.
 
 > iPhone ekran görüntüsü yoksa App Store için Android ekran görüntüleri de kullanılabilir
 > (çerçeve aynı boyuta getirir), ama Apple'ın kuralına göre ekranlar uygulamanın iOS'taki
